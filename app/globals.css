@@ -49,6 +49,40 @@ body {
   animation: plate-in 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 
+/* The chat robot blinks every few seconds. */
+@keyframes robot-blink {
+  0%,
+  93%,
+  100% {
+    transform: scaleY(1);
+  }
+  96% {
+    transform: scaleY(0.12);
+  }
+}
+
+.robot-eyes {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: robot-blink 4.8s ease-in-out infinite;
+}
+
+/* "Typing" dots while the assistant prepares an answer. */
+@keyframes typing-dot {
+  0%,
+  60%,
+  100% {
+    opacity: 0.25;
+  }
+  30% {
+    opacity: 1;
+  }
+}
+
+.typing-dot {
+  animation: typing-dot 1s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

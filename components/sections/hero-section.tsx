@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import { ArchitectureStack } from "@/components/sections/architecture-stack";
 import { Button } from "@/components/ui/button";
 import { heroLayers } from "@/data/site-data";
@@ -32,10 +34,10 @@ export function HeroSection() {
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Button asChild size="lg">
-              <a href="#contact">Liên hệ tư vấn</a>
+              <Link href="/lien-he">Liên hệ tư vấn</Link>
             </Button>
             <Button asChild size="lg" variant="outline">
-              <a href="#services">Xem dịch vụ</a>
+              <Link href="/dich-vu">Xem dịch vụ</Link>
             </Button>
           </div>
         </div>

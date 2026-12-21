@@ -8,7 +8,7 @@ export function SolutionsSection() {
       id="solutions"
       layout="stack"
       tone="ink"
-      title="Giải pháp cùng đối tác công nghệ"
+      title="Ba nhóm giải pháp, một mô hình quản trị"
       description="LITADA phụ trách tư vấn, kiến trúc và quản trị triển khai. Đối tác công nghệ đảm nhận nền tảng và năng lực chuyên sâu."
     >
       <SolutionsDiagram />

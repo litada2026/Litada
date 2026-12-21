@@ -6,7 +6,7 @@ export function AcademySection() {
   return (
     <Section
       id="academy"
-      title="LITADA Academy: đào tạo chuyển đổi số để làm được việc"
+      title="Các chương trình đào tạo"
       description="Kết hợp kiến thức ngành, case doanh nghiệp, workshop, mentoring và dự án thực hành. Triển khai in-house, theo lớp SME hoặc hợp tác cùng trường."
       asideExtra={<AcademyLoop />}
     >
@@ -24,7 +24,7 @@ export function AcademySection() {
               <td className="py-6 pr-6">
                 <p className="text-lg font-semibold">{program.title}</p>
                 <p className="mt-1 text-muted">{program.description}</p>
-                <p className="mt-2 text-sm text-cobalt sm:hidden">Dành cho {program.audience.toLowerCase()}</p>
+                <p className="mt-2 text-sm text-cobalt sm:hidden">Dành cho {program.audience === "SME" ? "SME" : program.audience.toLowerCase()}</p>
               </td>
               <td className="hidden whitespace-nowrap py-6 text-[0.9375rem] sm:table-cell">
                 {program.audience}

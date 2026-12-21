@@ -1,25 +1,26 @@
 import Image from "next/image";
+import Link from "next/link";
 
 import logo from "@/app/public/logo-mark.png";
-import { contact, navLinks } from "@/data/site-data";
+import { contact, contactLink, navLinks } from "@/data/site-data";
 
 export function SiteFooter() {
   return (
     <footer className="bg-ink text-white/70">
       <div className="mx-auto flex max-w-6xl flex-col gap-8 px-5 py-12 sm:px-8 md:flex-row md:items-start md:justify-between">
-        <div className="flex items-center gap-2.5">
+        <Link href="/" className="flex items-center gap-2.5">
           <Image src={logo} alt="" className="h-8 w-8" />
           <span className="text-white">
             <span className="font-bold tracking-[0.04em]">LITADA</span>{" "}
             <span className="text-white/60">Consulting</span>
           </span>
-        </div>
+        </Link>
 
         <nav aria-label="Chân trang" className="flex flex-wrap gap-x-6 gap-y-2 text-[0.9375rem]">
-          {navLinks.map((link) => (
-            <a key={link.href} href={link.href} className="hover:text-white">
+          {[...navLinks, contactLink].map((link) => (
+            <Link key={link.href} href={link.href} className="hover:text-white">
               {link.label}
-            </a>
+            </Link>
           ))}
         </nav>
 

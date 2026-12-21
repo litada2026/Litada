@@ -3,15 +3,25 @@ import { Plus } from "lucide-react";
 import { Section } from "@/components/ui/section-heading";
 import { faqs } from "@/data/site-data";
 
-export function FaqSection() {
+type Faq = { q: string; a: string };
+
+type FaqSectionProps = {
+  items?: Faq[];
+  title?: string;
+  description?: string;
+  tone?: "paper" | "wash";
+};
+
+export function FaqSection({
+  items = faqs,
+  title = "Câu hỏi thường gặp",
+  description = "Những điều doanh nghiệp thường muốn biết trước buổi trao đổi đầu tiên.",
+  tone = "paper",
+}: FaqSectionProps) {
   return (
-    <Section
-      id="faq"
-      title="Câu hỏi thường gặp"
-      description="Những điều doanh nghiệp thường muốn biết trước buổi trao đổi đầu tiên."
-    >
+    <Section id="faq" tone={tone} title={title} description={description}>
       <div className="border-t border-ink">
-        {faqs.map((item) => (
+        {items.map((item) => (
           <details key={item.q} className="group border-b border-rule">
             <summary className="flex cursor-pointer list-none items-start justify-between gap-6 py-5 text-lg font-semibold [&::-webkit-details-marker]:hidden">
               {item.q}
