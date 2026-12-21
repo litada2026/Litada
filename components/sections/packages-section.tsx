@@ -7,7 +7,7 @@ export function PackagesSection() {
     <Section
       id="packages"
       tone="wash"
-      title="Bắt đầu bằng một gói ngắn"
+      title="Bắt đầu bằng một gói tư vấn ngắn"
       description="Không cần khởi động bằng một dự án lớn. Một sprint ngắn đủ để thấy rõ vấn đề, roadmap và quyết định tiếp theo."
       asideExtra={<PackageTimeline />}
     >

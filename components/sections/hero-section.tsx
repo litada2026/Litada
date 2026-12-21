@@ -7,7 +7,9 @@ export function HeroSection() {
     <section id="top" className="overflow-hidden">
       <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 pb-16 pt-14 sm:px-8 sm:pb-24 sm:pt-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-10">
         <div>
-          <p className="text-lg text-muted">Công ty tư vấn công nghệ tại TP. Hồ Chí Minh</p>
+          <p className="text-lg text-muted">
+            Tư vấn chuyển đổi số và kiến trúc doanh nghiệp tại TP. Hồ Chí Minh
+          </p>
 
           <h1 className="mt-8 border-t border-rule">
             {heroLayers.map((layer) => (

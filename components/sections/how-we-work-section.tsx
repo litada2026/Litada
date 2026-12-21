@@ -7,7 +7,7 @@ export function HowWeWorkSection() {
       id="process"
       layout="stack"
       tone="wash"
-      title="Cách chúng tôi làm việc"
+      title="Quy trình tư vấn của LITADA"
       description="Sáu bước nối tiếp nhau. Bạn có thể bắt đầu với LITADA ở bất kỳ bước nào, từ đánh giá hiện trạng đến đào tạo đội ngũ."
     >
       <ol className="relative grid gap-x-6 gap-y-10 sm:grid-cols-3 lg:grid-cols-6">

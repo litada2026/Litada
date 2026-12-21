@@ -6,7 +6,7 @@ export function AcademySection() {
   return (
     <Section
       id="academy"
-      title="LITADA Academy: đào tạo để làm được việc"
+      title="LITADA Academy: đào tạo chuyển đổi số để làm được việc"
       description="Kết hợp kiến thức ngành, case doanh nghiệp, workshop, mentoring và dự án thực hành. Triển khai in-house, theo lớp SME hoặc hợp tác cùng trường."
       asideExtra={<AcademyLoop />}
     >

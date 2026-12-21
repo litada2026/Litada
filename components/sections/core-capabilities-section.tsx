@@ -75,7 +75,7 @@ export function CoreCapabilitiesSection() {
   return (
     <Section
       id="services"
-      title="Sáu mảng tư vấn, một mục tiêu là kết quả thật"
+      title="Sáu mảng tư vấn chuyển đổi số, một mục tiêu là kết quả thật"
       description="Mỗi mảng làm việc trên những tầng khác nhau của doanh nghiệp, từ mô hình kinh doanh xuống đến hạ tầng công nghệ."
       asideExtra={<LayerStack active={active} />}
     >

@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { Be_Vietnam_Pro } from "next/font/google";
+
+import { site } from "@/data/seo";
 import "./globals.css";
 
 const beVietnam = Be_Vietnam_Pro({
@@ -10,9 +12,25 @@ const beVietnam = Be_Vietnam_Pro({
 });
 
 export const metadata: Metadata = {
-  title: "LITADA Consulting | Tư vấn chuyển đổi số, kiến trúc và AI",
-  description:
-    "LITADA đồng hành cùng doanh nghiệp về chuyển đổi số, kiến trúc, AI và quản trị dự án, kết hợp đào tạo thực chiến và mạng lưới chuyên gia.",
+  metadataBase: new URL(site.url),
+  title: site.title,
+  description: site.description,
+  applicationName: site.name,
+  alternates: { canonical: "/" },
+  openGraph: {
+    type: "website",
+    url: "/",
+    siteName: site.name,
+    locale: site.locale,
+    title: site.title,
+    description: site.description,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: site.title,
+    description: site.description,
+  },
+  robots: { index: true, follow: true },
 };
 
 export default function RootLayout({
