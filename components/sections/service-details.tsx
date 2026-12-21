@@ -1,3 +1,4 @@
+import { ServiceIllustration } from "@/components/service-illustrations";
 import { Section } from "@/components/ui/section-heading";
 import {
   capabilities,
@@ -52,8 +53,13 @@ export function ServiceDetailsSection() {
               id={capabilitySlug(detail.title)}
               className="scroll-mt-28 border-t border-ink pt-6"
             >
-              <h3 className="text-2xl font-semibold tracking-[-0.015em]">{detail.title}</h3>
-              {cap && <p className="mt-2 max-w-[60ch] leading-relaxed text-muted">{cap.description}</p>}
+              <div className="grid items-center gap-6 md:grid-cols-[minmax(0,1fr)_20rem] md:gap-8">
+                <div>
+                  <h3 className="text-2xl font-semibold tracking-[-0.015em]">{detail.title}</h3>
+                  {cap && <p className="mt-2 max-w-[60ch] leading-relaxed text-muted">{cap.description}</p>}
+                </div>
+                <ServiceIllustration service={detail.title} className="max-w-[24rem]" />
+              </div>
               <div className="mt-8 grid gap-8 md:grid-cols-3 md:gap-6">
                 <DetailList heading="Khi nào bạn cần" items={detail.signs} />
                 <DetailList heading="LITADA làm gì" items={detail.activities} />

@@ -1,3 +1,12 @@
+import {
+  ClipboardCheck,
+  Gauge,
+  PencilRuler,
+  Rocket,
+  Search,
+  Users,
+} from "lucide-react";
+
 export type NavLink = { label: string; href: string };
 
 /** Main pages shown as tabs in the header. Contact is the header's button. */
@@ -17,7 +26,17 @@ export const capabilitySlug = (title: string) =>
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
 
-/** The three layers of the hero headline, each with its Vietnamese gloss. */
+/** Service tags that scroll under the hero. */
+export const heroTags = [
+  "Digital Transformation",
+  "Enterprise Architecture",
+  "PMO & Project Excellence",
+  "AI for Business",
+  "Omnichannel & CX",
+  "Corporate Training",
+];
+
+/** The three words of the hero headline, each with its Vietnamese gloss. */
 export const heroLayers = [
   { title: "Strategy", desc: "Chọn đúng bài toán" },
   { title: "Architecture", desc: "Thiết kế đúng cấu trúc" },
@@ -209,12 +228,12 @@ export const audiences = [
 ];
 
 export const workSteps = [
-  { title: "Đánh giá", desc: "Hiểu đúng hiện trạng" },
-  { title: "Thiết kế kiến trúc", desc: "Thiết kế đúng cấu trúc" },
-  { title: "Lựa chọn", desc: "Chọn đúng giải pháp" },
-  { title: "Triển khai", desc: "Triển khai có governance" },
-  { title: "Vận hành", desc: "Đo lường và tối ưu" },
-  { title: "Chuyển giao", desc: "Đào tạo và bàn giao năng lực" },
+  { title: "Đánh giá", desc: "Hiểu đúng hiện trạng", icon: Search },
+  { title: "Thiết kế kiến trúc", desc: "Thiết kế đúng cấu trúc", icon: PencilRuler },
+  { title: "Lựa chọn", desc: "Chọn đúng giải pháp", icon: ClipboardCheck },
+  { title: "Triển khai", desc: "Triển khai có governance", icon: Rocket },
+  { title: "Vận hành", desc: "Đo lường và tối ưu", icon: Gauge },
+  { title: "Chuyển giao", desc: "Đào tạo và bàn giao năng lực", icon: Users },
 ];
 
 export const contact = {

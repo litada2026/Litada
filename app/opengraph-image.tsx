@@ -14,8 +14,8 @@ const T = 10;
 const GAP = 34;
 const COS = 0.866;
 const SIN = 0.5;
-const FROM = [0x23, 0x40, 0xd8];
-const TO = [0x9b, 0x3b, 0xf5];
+const FROM = [0x33, 0x46, 0xf0];
+const TO = [0xa4, 0x2f, 0xe6];
 
 function mix(t: number, darken = 0) {
   const [r, g, b] = FROM.map((c, i) => Math.round((c + (TO[i] - c) * t) * (1 - darken)));
@@ -56,8 +56,8 @@ export default async function OpengraphImage() {
           justifyContent: "space-between",
           alignItems: "center",
           padding: "64px 80px",
-          background: "#fbfbfd",
-          color: "#18204a",
+          background: "#fbfbfe",
+          color: "#181a45",
         }}
       >
         <div style={{ display: "flex", flexDirection: "column", height: "100%", justifyContent: "space-between" }}>
@@ -65,14 +65,14 @@ export default async function OpengraphImage() {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={logoSrc} width={52} height={52} alt="" />
             <span style={{ fontWeight: 700, letterSpacing: 1 }}>LITADA</span>
-            <span style={{ color: "#59607e" }}>Consulting</span>
+            <span style={{ color: "#5b5e80" }}>Consulting</span>
           </div>
-          <div style={{ display: "flex", flexDirection: "column", color: "#2340d8", fontSize: 92, fontWeight: 700, letterSpacing: -3, lineHeight: 1.02 }}>
+          <div style={{ display: "flex", flexDirection: "column", color: "#3346f0", fontSize: 92, fontWeight: 700, letterSpacing: -3, lineHeight: 1.02 }}>
             <span>Strategy.</span>
             <span>Architecture.</span>
             <span>Execution.</span>
           </div>
-          <div style={{ display: "flex", fontSize: 28, color: "#59607e" }}>
+          <div style={{ display: "flex", fontSize: 28, color: "#5b5e80" }}>
             {site.url.replace("https://", "")}
           </div>
         </div>

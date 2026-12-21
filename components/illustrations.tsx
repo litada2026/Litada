@@ -102,8 +102,8 @@ export function SolutionsDiagram() {
       </title>
       <defs>
         <linearGradient id="sol-band" x1="0" x2="1">
-          <stop offset="0" stopColor="#2340d8" />
-          <stop offset="1" stopColor="#9b3bf5" />
+          <stop offset="0" stopColor="#3346f0" />
+          <stop offset="1" stopColor="#a42fe6" />
         </linearGradient>
       </defs>
 
@@ -241,8 +241,8 @@ export function ExpertHub({ domains }: { domains: string[] }) {
       </title>
       <defs>
         <linearGradient id="hub-fill" x1="0" y1="1" x2="1" y2="0">
-          <stop offset="0" stopColor="#2340d8" />
-          <stop offset="1" stopColor="#9b3bf5" />
+          <stop offset="0" stopColor="#3346f0" />
+          <stop offset="1" stopColor="#a42fe6" />
         </linearGradient>
       </defs>
 

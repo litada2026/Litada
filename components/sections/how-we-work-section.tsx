@@ -7,23 +7,42 @@ export function HowWeWorkSection() {
       id="process"
       layout="stack"
       tone="wash"
-      title="Quy trình tư vấn của LITADA"
-      description="Sáu bước nối tiếp nhau. Bạn có thể bắt đầu với LITADA ở bất kỳ bước nào, từ đánh giá hiện trạng đến đào tạo đội ngũ."
+      title={
+        <>
+          Một hành trình <span className="text-gradient-brand">liền mạch.</span>
+        </>
+      }
+      description="Sáu bước nối tiếp nhau. Doanh nghiệp có thể bắt đầu với LITADA ở bất kỳ bước nào, từ đánh giá hiện trạng đến đào tạo đội ngũ."
     >
-      <ol className="relative grid gap-x-6 gap-y-10 sm:grid-cols-3 lg:grid-cols-6">
-        {/* One continuous track behind the steps on wide screens */}
-        <span aria-hidden className="absolute inset-x-0 top-0 hidden h-[3px] bg-rule lg:block" />
-        {workSteps.map((step, index) => (
-          <li key={step.title} className="relative border-t-[3px] border-cobalt pt-5 lg:border-t-0">
-            <span aria-hidden className="absolute left-0 top-[-5px] hidden h-[13px] w-[13px] rounded-full border-[3px] border-cobalt bg-wash lg:block" />
-            <span className="block text-5xl font-semibold leading-none tracking-[-0.03em] tabular-nums text-cobalt lg:mt-4">
-              {index + 1}
-            </span>
-            <p className="mt-4 text-lg font-semibold">{step.title}</p>
-            <p className="mt-1 text-[0.9375rem] text-muted">{step.desc}</p>
-          </li>
-        ))}
-      </ol>
+      <div className="relative">
+        {/* Connector: vertical on mobile, horizontal through the icon centres on desktop */}
+        <span
+          aria-hidden
+          className="absolute bottom-8 left-8 top-8 w-0.5 -translate-x-1/2 bg-linear-to-b from-cobalt via-violet to-magenta lg:hidden"
+        />
+        <span
+          aria-hidden
+          className="absolute left-[8.33%] right-[8.33%] top-8 hidden h-0.5 -translate-y-1/2 bg-gradient-brand lg:block"
+        />
+
+        <ol className="relative grid gap-8 lg:grid-cols-6 lg:gap-4">
+          {workSteps.map((step, index) => (
+            <li
+              key={step.title}
+              className="group flex items-start gap-5 lg:flex-col lg:items-center lg:text-center"
+            >
+              <span className="relative z-10 flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-white text-cobalt shadow-lg shadow-cobalt/10 ring-1 ring-cobalt/15 transition-all duration-300 group-hover:-translate-y-1 group-hover:bg-gradient-brand group-hover:text-white group-hover:ring-transparent motion-reduce:group-hover:translate-y-0">
+                <step.icon aria-hidden className="h-7 w-7" />
+              </span>
+              <div className="pt-1.5 lg:pt-5">
+                <p className="text-xs font-bold text-cobalt/70">Bước {index + 1}</p>
+                <p className="mt-1 text-lg font-bold">{step.title}</p>
+                <p className="mt-1 text-[0.9375rem] text-muted">{step.desc}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
     </Section>
   );
 }

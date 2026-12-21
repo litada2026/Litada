@@ -5,7 +5,7 @@ import Link from "next/link";
 import { SendHorizontal, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 
-import { Robot } from "@/components/chat/robot";
+import { Mascot } from "@/components/chat/mascot";
 import { reply, starterSuggestions, type BotReply } from "@/lib/chatbot";
 import { cn } from "@/lib/utils";
 
@@ -31,7 +31,7 @@ export function ChatWidget() {
   const launcherRef = useRef<HTMLButtonElement>(null);
   const timers = useRef<number[]>([]);
 
-  // A small hello next to the robot, once per visit, if the chat hasn't been opened.
+  // A small hello next to the mascot, once per visit, if the chat hasn't been opened.
   useEffect(() => {
     if (sessionStorage.getItem(GREETED_KEY)) return;
     const t = window.setTimeout(() => setTeaser(true), 5000);
@@ -103,10 +103,8 @@ export function ChatWidget() {
             onKeyDown={(e) => e.key === "Escape" && closeChat()}
             className="flex h-[min(34rem,calc(100dvh-7.5rem))] w-[min(23.5rem,calc(100vw-2.5rem))] origin-bottom-right flex-col overflow-hidden rounded-lg border border-rule bg-paper shadow-[0_24px_60px_-20px_rgb(24_32_74/0.45)]"
           >
-            <header className="flex items-center gap-3 bg-cobalt px-4 py-3 text-white">
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white">
-                <Robot className="h-9 w-9" />
-              </span>
+            <header className="flex items-center gap-3 bg-gradient-brand px-4 py-3 text-white">
+              <Mascot className="h-11 w-11 ring-2 ring-white" />
               <div className="min-w-0 flex-1">
                 <p className="font-semibold leading-tight">Trợ lý LITADA</p>
                 <p className="text-[0.8125rem] text-white/75">Bản demo, trả lời theo nội dung website</p>
@@ -135,7 +133,7 @@ export function ChatWidget() {
                   </div>
                 ) : (
                   <div key={m.id} className="flex items-end gap-2">
-                    <Robot className="h-7 w-7 shrink-0" />
+                    <Mascot className="h-7 w-7" />
                     <div className="max-w-[85%] rounded-lg rounded-bl-sm border border-rule bg-white px-3.5 py-2.5 text-[0.9375rem] leading-relaxed">
                       <p className="whitespace-pre-line">{m.text}</p>
                       {m.links && (
@@ -159,7 +157,7 @@ export function ChatWidget() {
 
               {typing && (
                 <div className="flex items-end gap-2" aria-label="Trợ lý đang trả lời">
-                  <Robot className="h-7 w-7 shrink-0" />
+                  <Mascot className="h-7 w-7" />
                   <div className="flex gap-1 rounded-lg rounded-bl-sm border border-rule bg-white px-3.5 py-3.5">
                     {[0, 1, 2].map((i) => (
                       <span
@@ -247,10 +245,10 @@ export function ChatWidget() {
           aria-label={open ? "Đóng trợ lý LITADA" : "Mở trợ lý LITADA"}
           aria-expanded={open}
           className={cn(
-            "flex h-16 w-16 items-center justify-center rounded-full border-[3px] border-white bg-wash shadow-[0_12px_30px_-8px_rgb(35_64_216/0.55)] transition-transform duration-200 hover:-translate-y-0.5 motion-reduce:hover:translate-y-0",
+            "flex h-16 w-16 items-center justify-center overflow-hidden rounded-full border-[3px] border-white bg-wash shadow-[0_12px_30px_-8px_rgb(51_70_240/0.5)] transition-transform duration-200 hover:-translate-y-0.5 motion-reduce:hover:translate-y-0",
           )}
         >
-          <Robot className="h-12 w-12" />
+          <Mascot className="h-full w-full" />
         </button>
       </div>
     </div>

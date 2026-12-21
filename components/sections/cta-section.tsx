@@ -3,7 +3,7 @@ import { contact, contactSteps } from "@/data/site-data";
 
 export function CtaSection() {
   return (
-    <section id="contact" className="bg-cobalt text-white">
+    <section id="contact" className="bg-gradient-brand text-white">
       <div className="mx-auto grid max-w-6xl gap-14 px-5 py-16 sm:px-8 sm:py-24 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
         <div>
           <h2 className="text-[2.25rem] font-semibold leading-[1.1] tracking-[-0.03em] text-balance sm:text-[3rem]">

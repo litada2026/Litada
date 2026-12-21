@@ -35,7 +35,7 @@ export function Section({
       id={id}
       className={cn(
         tone === "paper" && "border-t border-rule",
-        tone === "wash" && "border-t border-rule bg-wash",
+        tone === "wash" && "border-t border-rule bg-tint-brand",
         ink && "bg-ink text-white",
       )}
     >

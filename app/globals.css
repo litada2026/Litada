@@ -3,14 +3,47 @@
 @theme {
   --font-sans: var(--font-be-vietnam), ui-sans-serif, system-ui, sans-serif;
 
-  /* One ink, drawn from the logo's cobalt, at different strengths */
-  --color-paper: #fbfbfd;
-  --color-ink: #18204a;
-  --color-cobalt: #2340d8;
-  --color-cobalt-deep: #1a2fa6;
-  --color-wash: #e9edfb;
-  --color-rule: #c9d0ea;
-  --color-muted: #59607e;
+  /* One family taken from the logo: blue, violet, purple-magenta.
+     Each is dark enough for white text on it and for text on white. */
+  --color-paper: #fbfbfe;
+  --color-ink: #181a45;
+  --color-cobalt: #3346f0;
+  --color-cobalt-deep: #2733c7;
+  --color-violet: #6d31f0;
+  --color-magenta: #a42fe6;
+  --color-wash: #f0f0fe;
+  --color-rule: #d8daf2;
+  --color-muted: #5b5e80;
+
+  --animate-marquee: marquee 40s linear infinite;
+  --animate-float: float 6s ease-in-out infinite;
+  --animate-fade-up: fade-up 0.6s ease-out both;
+
+  @keyframes marquee {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  @keyframes float {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-10px);
+    }
+  }
+
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+  }
 }
 
 html {
@@ -36,35 +69,37 @@ body {
   outline-offset: 3px;
 }
 
-/* The page's one orchestrated moment: the hero's architecture plates drop
-   into place from the base up. Pure CSS, so it needs no JS to finish. */
-@keyframes plate-in {
-  from {
-    opacity: 0;
-    transform: translateY(-36px);
-  }
+/* Brand gradient from the logo: indigo to purple to pink. */
+.text-gradient-brand {
+  background-image: linear-gradient(90deg, var(--color-cobalt), var(--color-violet), var(--color-magenta));
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
 }
 
-.plate-in {
-  animation: plate-in 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+.bg-gradient-brand {
+  background-image: linear-gradient(90deg, var(--color-cobalt), var(--color-violet), var(--color-magenta));
 }
 
-/* The chat robot blinks every few seconds. */
-@keyframes robot-blink {
-  0%,
-  93%,
-  100% {
-    transform: scaleY(1);
-  }
-  96% {
-    transform: scaleY(0.12);
-  }
+/* Very light brand tint for alternating sections */
+.bg-tint-brand {
+  background-image: linear-gradient(135deg, #f2f4ff, #f6f3ff, #faf3fe);
 }
 
-.robot-eyes {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: robot-blink 4.8s ease-in-out infinite;
+/* Faint blueprint grid behind the hero */
+.bg-grid {
+  background-image:
+    linear-gradient(to right, rgb(51 70 240 / 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(51 70 240 / 0.07) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+.mask-fade-y {
+  mask-image: linear-gradient(to bottom, transparent, black 20%, black 80%, transparent);
+}
+
+.mask-fade-x {
+  mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
 }
 
 /* "Typing" dots while the assistant prepares an answer. */
