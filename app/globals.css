@@ -1,45 +1,16 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-be-vietnam), ui-sans-serif, system-ui, sans-serif;
 
-  --color-brand-indigo: #4f46e5;
-  --color-brand-purple: #9333ea;
-  --color-brand-pink: #ec4899;
-
-  --animate-fade-up: fade-up 0.6s ease-out both;
-  --animate-marquee: marquee 40s linear infinite;
-  --animate-float: float 6s ease-in-out infinite;
-
-  @keyframes marquee {
-    from {
-      transform: translateX(0);
-    }
-    to {
-      transform: translateX(-50%);
-    }
-  }
-
-  @keyframes float {
-    0%,
-    100% {
-      transform: translateY(0);
-    }
-    50% {
-      transform: translateY(-10px);
-    }
-  }
-
-  @keyframes fade-up {
-    from {
-      opacity: 0;
-      transform: translateY(24px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
+  /* One ink, drawn from the logo's cobalt, at different strengths */
+  --color-paper: #fbfbfd;
+  --color-ink: #18204a;
+  --color-cobalt: #2340d8;
+  --color-cobalt-deep: #1a2fa6;
+  --color-wash: #e9edfb;
+  --color-rule: #c9d0ea;
+  --color-muted: #59607e;
 }
 
 html {
@@ -48,69 +19,34 @@ html {
   scroll-padding-top: 5rem;
 }
 
-::selection {
-  background-color: #e0e7ff;
-  color: #312e81;
-}
-
 body {
-  background-color: #ffffff;
-  color: #0f172a;
+  background-color: var(--color-paper);
+  color: var(--color-ink);
+  font-size: 1.0625rem;
+  line-height: 1.6;
 }
 
-/* Reusable gradient treatments shared across sections */
-.text-gradient-brand {
-  background-image: linear-gradient(
-    90deg,
-    var(--color-brand-indigo),
-    var(--color-brand-purple),
-    var(--color-brand-pink)
-  );
-  background-clip: text;
-  -webkit-background-clip: text;
-  color: transparent;
+::selection {
+  background-color: var(--color-cobalt);
+  color: #ffffff;
 }
 
-.bg-gradient-brand {
-  background-image: linear-gradient(
-    90deg,
-    var(--color-brand-indigo),
-    var(--color-brand-purple),
-    var(--color-brand-pink)
-  );
+:focus-visible {
+  outline: 2px solid var(--color-cobalt);
+  outline-offset: 3px;
 }
 
-/* Very light brand wash for alternating section backgrounds */
-.bg-tint-brand {
-  background-image: linear-gradient(
-    135deg,
-    #f3f7ff,
-    #f8f6ff,
-    #fdf6fe
-  );
+/* The page's one orchestrated moment: the hero's architecture plates drop
+   into place from the base up. Pure CSS, so it needs no JS to finish. */
+@keyframes plate-in {
+  from {
+    opacity: 0;
+    transform: translateY(-36px);
+  }
 }
 
-/* Faint blueprint grid used behind the hero and dark sections */
-.bg-grid {
-  background-image:
-    linear-gradient(to right, rgb(99 102 241 / 0.08) 1px, transparent 1px),
-    linear-gradient(to bottom, rgb(99 102 241 / 0.08) 1px, transparent 1px);
-  background-size: 48px 48px;
-}
-
-.bg-grid-dark {
-  background-image:
-    linear-gradient(to right, rgb(255 255 255 / 0.05) 1px, transparent 1px),
-    linear-gradient(to bottom, rgb(255 255 255 / 0.05) 1px, transparent 1px);
-  background-size: 48px 48px;
-}
-
-.mask-fade-y {
-  mask-image: linear-gradient(to bottom, transparent, black 20%, black 80%, transparent);
-}
-
-.mask-fade-x {
-  mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+.plate-in {
+  animation: plate-in 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 
 @media (prefers-reduced-motion: reduce) {

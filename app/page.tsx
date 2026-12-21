@@ -8,6 +8,7 @@ import { AcademySection } from "@/components/sections/academy-section";
 import { AudienceSection } from "@/components/sections/audience-section";
 import { HowWeWorkSection } from "@/components/sections/how-we-work-section";
 import { ExpertNetworkSection } from "@/components/sections/expert-network-section";
+import { FaqSection } from "@/components/sections/faq-section";
 import { CtaSection } from "@/components/sections/cta-section";
 
 export default function Home() {
@@ -23,6 +24,7 @@ export default function Home() {
         <AudienceSection />
         <HowWeWorkSection />
         <ExpertNetworkSection />
+        <FaqSection />
         <CtaSection />
       </main>
       <SiteFooter />

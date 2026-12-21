@@ -1,60 +1,44 @@
-import {
-  Boxes,
-  BrainCircuit,
-  Building2,
-  ClipboardCheck,
-  Compass,
-  Database,
-  Gauge,
-  GraduationCap,
-  Handshake,
-  MessagesSquare,
-  Network,
-  PencilRuler,
-  Rocket,
-  Search,
-  Users,
-  type LucideIcon,
-} from "lucide-react";
-
 export type NavLink = { label: string; href: string };
 
 export const navLinks: NavLink[] = [
   { label: "Dịch vụ", href: "#services" },
   { label: "Gói dịch vụ", href: "#packages" },
-  { label: "Academy", href: "#academy" },
   { label: "Giải pháp", href: "#solutions" },
-  { label: "Liên hệ", href: "#contact" },
+  { label: "Academy", href: "#academy" },
+  { label: "Cách làm việc", href: "#process" },
 ];
 
-export const heroTags: string[] = [
-  "Digital Transformation",
-  "Enterprise Architecture",
-  "PMO & Project Excellence",
-  "AI for Business",
-  "Omnichannel & CX",
-  "Corporate Training",
-];
-
-export const heroHighlights = [
+/** The three layers of the hero headline, each with its Vietnamese gloss. */
+export const heroLayers = [
   { title: "Strategy", desc: "Chọn đúng bài toán" },
   { title: "Architecture", desc: "Thiết kế đúng cấu trúc" },
   { title: "Execution", desc: "Đưa vào thực tế" },
 ];
 
+/** The six layers of an enterprise architecture, top (business) to bottom (technology). */
+export const architectureLayers = [
+  { id: "business", name: "Business", gloss: "Kinh doanh" },
+  { id: "process", name: "Process", gloss: "Quy trình" },
+  { id: "data", name: "Data", gloss: "Dữ liệu" },
+  { id: "application", name: "Application", gloss: "Ứng dụng" },
+  { id: "integration", name: "Integration", gloss: "Tích hợp" },
+  { id: "technology", name: "Technology", gloss: "Hạ tầng" },
+] as const;
+
+export type LayerId = (typeof architectureLayers)[number]["id"];
+
 export type Capability = {
-  number: string;
   title: string;
   description: string;
   bullets: string[];
-  icon: LucideIcon;
+  /** Which architecture layers this service works on. */
+  layers: LayerId[];
 };
 
 export const capabilities: Capability[] = [
   {
-    number: "01",
-    icon: Compass,
     title: "Transformation Consulting",
+    layers: ["business", "process"],
     description:
       "Chiến lược chuyển đổi số, mô hình vận hành và roadmap ưu tiên theo giá trị kinh doanh.",
     bullets: [
@@ -65,11 +49,10 @@ export const capabilities: Capability[] = [
     ],
   },
   {
-    number: "02",
-    icon: Network,
     title: "Enterprise Architecture",
+    layers: ["business", "process", "data", "application", "integration", "technology"],
     description:
-      "Kiến trúc hóa từ Business → Process → Data → Application → Integration → Technology.",
+      "Kiến trúc hóa từ Business, Process, Data, Application, Integration đến Technology.",
     bullets: [
       "Enterprise Architecture blueprint",
       "Solution & integration architecture",
@@ -78,9 +61,8 @@ export const capabilities: Capability[] = [
     ],
   },
   {
-    number: "03",
-    icon: ClipboardCheck,
     title: "PMO & Project Excellence",
+    layers: ["business", "process"],
     description:
       "Thiết lập governance để dự án minh bạch, ra quyết định nhanh và kiểm soát được vendor.",
     bullets: [
@@ -91,11 +73,10 @@ export const capabilities: Capability[] = [
     ],
   },
   {
-    number: "04",
-    icon: BrainCircuit,
     title: "AI & Intelligent Enterprise",
+    layers: ["business", "data", "application"],
     description:
-      "Đưa AI vào doanh nghiệp có chiến lược, có use case, có governance và có khả năng đo hiệu quả.",
+      "Đưa AI vào doanh nghiệp có chiến lược, có use case, có governance và đo được hiệu quả.",
     bullets: [
       "AI readiness assessment",
       "Use-case discovery workshop",
@@ -104,9 +85,8 @@ export const capabilities: Capability[] = [
     ],
   },
   {
-    number: "05",
-    icon: MessagesSquare,
     title: "Omnichannel & Customer Experience",
+    layers: ["business", "process", "data", "application", "integration"],
     description:
       "Thiết kế trải nghiệm xuyên suốt giữa CRM, Contact Center, web/app, loyalty, data và AI.",
     bullets: [
@@ -117,11 +97,10 @@ export const capabilities: Capability[] = [
     ],
   },
   {
-    number: "06",
-    icon: Boxes,
     title: "ERP & Enterprise Systems",
+    layers: ["process", "data", "application", "integration"],
     description:
-      "Đứng về phía khách hàng để làm rõ nhu cầu, chọn giải pháp và quản trị triển khai ERP hiệu quả.",
+      "Đứng về phía khách hàng để làm rõ nhu cầu, chọn giải pháp và quản trị triển khai ERP.",
     bullets: [
       "ERP readiness & process mapping",
       "RFP / vendor evaluation",
@@ -135,105 +114,98 @@ export type Package = {
   duration: string;
   title: string;
   description: string;
-  tags: string[];
+  deliverables: string[];
 };
 
 export const packages: Package[] = [
   {
     duration: "2–4 tuần",
     title: "Digital & AI Readiness Sprint",
-    description: "Dành cho SME / doanh nghiệp chưa biết bắt đầu chuyển đổi từ đâu.",
-    tags: ["Current-state assessment", "Top pain points", "Priority AI use cases", "Transformation roadmap"],
+    description: "Cho doanh nghiệp chưa biết bắt đầu chuyển đổi từ đâu.",
+    deliverables: [
+      "đánh giá hiện trạng",
+      "các điểm nghẽn lớn nhất",
+      "use case AI ưu tiên",
+      "roadmap chuyển đổi",
+    ],
   },
   {
     duration: "8–12 tuần",
     title: "PMO Setup Sprint",
-    description: "Cho doanh nghiệp có nhiều dự án nhưng thiếu governance và reporting thống nhất.",
-    tags: ["PMO operating model", "Governance & templates", "KPI / risk dashboard", "Executive reporting cadence"],
+    description: "Cho doanh nghiệp có nhiều dự án nhưng thiếu governance và báo cáo thống nhất.",
+    deliverables: [
+      "mô hình vận hành PMO",
+      "bộ quy trình và template",
+      "dashboard KPI và rủi ro",
+      "nhịp báo cáo cho ban điều hành",
+    ],
   },
   {
     duration: "Theo phạm vi",
     title: "OmniX Blueprint",
     description: "Cho doanh nghiệp muốn hợp nhất hành trình khách hàng và hệ sinh thái kênh.",
-    tags: ["Customer journey map", "Target architecture"],
+    deliverables: ["bản đồ hành trình khách hàng", "kiến trúc mục tiêu"],
   },
   {
     duration: "Theo tháng",
     title: "Executive Technology Advisory",
-    description: "Cố vấn công nghệ định kỳ cho SME / doanh nghiệp chưa cần CIO full-time.",
-    tags: ["Monthly advisory", "Vendor / solution review"],
+    description: "Cố vấn công nghệ định kỳ cho doanh nghiệp chưa cần CIO toàn thời gian.",
+    deliverables: ["buổi cố vấn hằng tháng", "rà soát vendor và giải pháp"],
   },
 ];
 
 export const solutionPillars = [
   {
-    index: "01",
-    label: "CUSTOMER ENGAGEMENT",
     title: "Omnichannel & CX",
     desc: "CRM, Contact Center, web/app và loyalty trên một hành trình khách hàng thống nhất.",
-    icon: MessagesSquare,
   },
   {
-    index: "02",
-    label: "DATA INTELLIGENCE",
     title: "Data & BI",
     desc: "Nền tảng dữ liệu, dashboard và KPI giúp ra quyết định nhanh và chính xác.",
-    icon: Database,
   },
   {
-    index: "03",
-    label: "ENTERPRISE AI",
     title: "AI Solutions",
     desc: "AI agent, knowledge AI và tự động hóa gắn với use case đo được hiệu quả.",
-    icon: BrainCircuit,
   },
 ];
 
 export const academyPrograms = [
   {
-    tag: "ENTERPRISE",
+    audience: "Doanh nghiệp",
     title: "AI for Executives & Managers",
     description: "Từ nhận thức đến use case và roadmap ứng dụng.",
   },
   {
-    tag: "SME",
-    title: "SME Digital Bootcamp",
-    description: "Strategy → Process → AI → CRM → KPI.",
-  },
-  {
-    tag: "UNIVERSITY",
-    title: "AI & Digital Career Readiness",
-    description: "Job-ready skills, project và roadmap nghề nghiệp.",
-  },
-  {
-    tag: "ENTERPRISE",
+    audience: "Doanh nghiệp",
     title: "PMO & Project Excellence",
     description: "Governance, rủi ro và KPI theo dõi danh mục dự án.",
   },
-];
-
-export const academyTags = [
-  "AI for Executives",
-  "PMO Masterclass",
-  "Business Analysis",
-  "Digital Transformation",
-  "Enterprise Architecture",
+  {
+    audience: "SME",
+    title: "SME Digital Bootcamp",
+    description: "Đi từ chiến lược, quy trình, AI, CRM đến KPI.",
+  },
+  {
+    audience: "Trường đại học",
+    title: "AI & Digital Career Readiness",
+    description: "Kỹ năng sẵn sàng đi làm, dự án thực tế và lộ trình nghề nghiệp.",
+  },
 ];
 
 export const audiences = [
-  { title: "Enterprise", desc: "Kiến trúc / AI / PMO / ERP", icon: Building2 },
-  { title: "SME & Growth Companies", desc: "Transformation / AI / advisory", icon: Rocket },
-  { title: "Education & Universities", desc: "Academy / industry programs", icon: GraduationCap },
-  { title: "Enterprise Partners", desc: "Omnichannel / ERP / solution ecosystem", icon: Handshake },
+  { title: "Doanh nghiệp lớn", desc: "Kiến trúc, AI, PMO, ERP" },
+  { title: "SME và doanh nghiệp tăng trưởng", desc: "Chuyển đổi số, AI, cố vấn định kỳ" },
+  { title: "Trường đại học", desc: "Academy và chương trình hợp tác ngành" },
+  { title: "Đối tác giải pháp", desc: "Omnichannel, ERP, hệ sinh thái giải pháp" },
 ];
 
 export const workSteps = [
-  { title: "ASSESS", desc: "Hiểu đúng hiện trạng", icon: Search },
-  { title: "ARCHITECT", desc: "Thiết kế đúng cấu trúc", icon: PencilRuler },
-  { title: "SELECT", desc: "Chọn đúng giải pháp", icon: ClipboardCheck },
-  { title: "TRANSFORM", desc: "Triển khai có governance", icon: Rocket },
-  { title: "OPERATE", desc: "Đo lường & tối ưu", icon: Gauge },
-  { title: "ENABLE", desc: "Đào tạo & chuyển giao", icon: Users },
+  { title: "Đánh giá", desc: "Hiểu đúng hiện trạng" },
+  { title: "Thiết kế kiến trúc", desc: "Thiết kế đúng cấu trúc" },
+  { title: "Lựa chọn", desc: "Chọn đúng giải pháp" },
+  { title: "Triển khai", desc: "Triển khai có governance" },
+  { title: "Vận hành", desc: "Đo lường và tối ưu" },
+  { title: "Chuyển giao", desc: "Đào tạo và bàn giao năng lực" },
 ];
 
 export const contact = {
@@ -243,18 +215,46 @@ export const contact = {
   location: "TP. Hồ Chí Minh, Việt Nam",
 };
 
+export const contactSteps = [
+  { title: "Bạn gửi bài toán", desc: "Vài dòng mô tả vấn đề doanh nghiệp đang vướng là đủ để bắt đầu." },
+  { title: "Hẹn buổi trao đổi", desc: "LITADA liên hệ lại để hiểu bối cảnh, mục tiêu và các ràng buộc." },
+  { title: "Nhận đề xuất", desc: "Cách tiếp cận, phạm vi và mô hình triển khai phù hợp với doanh nghiệp." },
+];
+
+export const faqs = [
+  {
+    q: "Doanh nghiệp nhỏ có phù hợp làm việc với LITADA không?",
+    a: "Có. Digital & AI Readiness Sprint (2–4 tuần) dành cho doanh nghiệp chưa biết bắt đầu từ đâu, và Executive Technology Advisory dành cho doanh nghiệp chưa cần CIO toàn thời gian.",
+  },
+  {
+    q: "Chi phí được tính như thế nào?",
+    a: "Tùy gói: có gói theo thời lượng cố định, có gói theo phạm vi hoặc theo tháng. Sau buổi trao đổi đầu tiên, LITADA gửi đề xuất phạm vi và chi phí cụ thể.",
+  },
+  {
+    q: "LITADA có bán phần mềm không?",
+    a: "LITADA tư vấn, thiết kế kiến trúc và quản trị triển khai. Nền tảng công nghệ do đối tác cung cấp. Khi đánh giá và chọn vendor, LITADA đứng về phía doanh nghiệp.",
+  },
+  {
+    q: "Có thể bắt đầu bằng đào tạo trước không?",
+    a: "Được. Các chương trình LITADA Academy có thể tổ chức in-house cho đội ngũ, theo lớp cho SME hoặc hợp tác cùng trường.",
+  },
+  {
+    q: "Dự án cần chuyên môn LITADA chưa có thì sao?",
+    a: "LITADA huy động chuyên gia và đối tác trong mạng lưới, nhưng vẫn giữ một đầu mối chịu trách nhiệm và một mô hình quản trị thống nhất.",
+  },
+];
+
 export const expertNetwork = {
-  focus: "Strategy • Technology • Academy • Partnerships",
   summary:
-    "LITADA phát triển khách hàng, đối tác và các chương trình hợp tác — tập trung vào chuyển đổi số, PMO, Enterprise Architecture, AI, Omnichannel và đào tạo cho doanh nghiệp, trường học.",
-  tags: [
-    "Digital Transformation",
-    "Project / PMO",
-    "Enterprise Architecture",
-    "AI for Business",
+    "LITADA làm việc trực tiếp với ban lãnh đạo từ lúc định hình bài toán. Khi dự án cần năng lực chuyên sâu, chúng tôi huy động chuyên gia và đối tác phù hợp, nhưng vẫn giữ một mô hình quản trị và một đầu mối chịu trách nhiệm.",
+  domains: [
+    "CRM",
     "Omnichannel",
-    "Corporate Training",
+    "ERP",
+    "Data & AI",
+    "Cloud",
+    "Integration",
+    "Security",
+    "Training",
   ],
-  note:
-    "Khi dự án cần năng lực chuyên sâu, LITADA huy động chuyên gia/đối tác phù hợp về CRM, Omnichannel, ERP, Data/AI, Cloud, Integration, Security và Training — dưới một mô hình quản trị thống nhất.",
 };

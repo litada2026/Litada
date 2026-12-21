@@ -1,41 +1,42 @@
-import { ArrowRight } from "lucide-react";
-
-import { Button } from "@/components/ui/button";
-import { Reveal } from "@/components/motion/reveal";
-import { contact } from "@/data/site-data";
+import { ContactForm } from "@/components/sections/contact-form";
+import { contact, contactSteps } from "@/data/site-data";
 
 export function CtaSection() {
   return (
-    <section id="contact" className="mx-auto max-w-7xl px-4 py-20 sm:px-6 sm:py-28">
-      <Reveal>
-        <div className="relative isolate overflow-hidden rounded-4xl bg-gradient-brand px-8 py-12 text-white shadow-2xl shadow-indigo-500/25 sm:px-12 sm:py-16">
-          <div aria-hidden className="bg-grid-dark absolute inset-0 -z-10 opacity-60" />
-          <div aria-hidden className="absolute -right-24 -top-24 -z-10 h-80 w-80 rounded-full border-48 border-white/10" />
-          <div aria-hidden className="absolute -bottom-32 left-1/3 -z-10 h-72 w-72 rounded-full bg-white/15 blur-3xl" />
+    <section id="contact" className="bg-cobalt text-white">
+      <div className="mx-auto grid max-w-6xl gap-14 px-5 py-16 sm:px-8 sm:py-24 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
+        <div>
+          <h2 className="text-[2.25rem] font-semibold leading-[1.1] tracking-[-0.03em] text-balance sm:text-[3rem]">
+            Bắt đầu bằng một bài toán thật.
+          </h2>
+          <p className="mt-5 max-w-[46ch] text-lg leading-relaxed text-white/85">
+            Gửi cho LITADA vấn đề doanh nghiệp đang vướng. Đây là những gì xảy ra sau đó:
+          </p>
 
-          <div className="flex flex-col items-start gap-8 md:flex-row md:items-center md:justify-between">
-            <div className="max-w-2xl">
-              <h2 className="text-3xl font-extrabold tracking-tight sm:text-4xl">
-                Bắt đầu bằng một bài toán thật.
-              </h2>
-              <p className="mt-4 text-lg leading-relaxed text-white/90">
-                Gửi LITADA vấn đề doanh nghiệp đang vướng. Chúng tôi sẽ đề xuất
-                cách tiếp cận, phạm vi và mô hình triển khai phù hợp.
-              </p>
-            </div>
-            <Button
-              asChild
-              size="lg"
-              variant="white"
-              className="w-full rounded-full shadow-lg md:w-auto"
-            >
-              <a href={`mailto:${contact.email}`}>
-                Gửi yêu cầu tư vấn <ArrowRight className="h-4 w-4" />
-              </a>
-            </Button>
-          </div>
+          <ol className="mt-8 space-y-5">
+            {contactSteps.map((step, index) => (
+              <li key={step.title} className="grid grid-cols-[2rem_1fr] gap-x-3">
+                <span className="text-xl font-semibold tabular-nums text-white/60">{index + 1}</span>
+                <div>
+                  <p className="font-semibold">{step.title}</p>
+                  <p className="mt-0.5 text-[0.9375rem] leading-relaxed text-white/75">{step.desc}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+
+          <p className="mt-10 border-t border-white/30 pt-5 text-[0.9375rem] text-white/80">
+            Hoặc email trực tiếp{" "}
+            <a href={`mailto:${contact.email}`} className="font-semibold text-white underline underline-offset-4">
+              {contact.email}
+            </a>
+            <br />
+            {contact.location}
+          </p>
         </div>
-      </Reveal>
+
+        <ContactForm />
+      </div>
     </section>
   );
 }

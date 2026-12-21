@@ -1,71 +1,68 @@
 import type { ReactNode } from "react";
 
-import { Reveal } from "@/components/motion/reveal";
 import { cn } from "@/lib/utils";
 
-type SectionHeadingProps = {
-  eyebrow?: string;
+type SectionProps = {
+  id?: string;
   title: ReactNode;
   description?: ReactNode;
-  /** "split" puts the description beside the title on desktop; "center" stacks everything centered. */
-  layout?: "split" | "center";
-  tone?: "light" | "dark";
-  className?: string;
+  /** Extra content under the heading in the left column, e.g. a diagram. */
+  asideExtra?: ReactNode;
+  /** "aside" puts the heading in a left column beside the content; "stack" puts it above. */
+  layout?: "aside" | "stack";
+  tone?: "paper" | "wash" | "ink";
+  children: ReactNode;
 };
 
-/** Eyebrow + title + description block shared by every content section. */
-export function SectionHeading({
-  eyebrow,
+/**
+ * Shared page section: a ruled top edge, a left-aligned heading and the content.
+ * Every section uses the same 4/8 column split so the page reads like one document.
+ */
+export function Section({
+  id,
   title,
   description,
-  layout = "split",
-  tone = "light",
-  className,
-}: SectionHeadingProps) {
-  const dark = tone === "dark";
+  asideExtra,
+  layout = "aside",
+  tone = "paper",
+  children,
+}: SectionProps) {
+  const aside = layout === "aside";
+  const ink = tone === "ink";
 
   return (
-    <div
+    <section
+      id={id}
       className={cn(
-        "mb-12 grid gap-6",
-        layout === "split" ? "lg:grid-cols-2 lg:items-end lg:gap-16" : "mx-auto max-w-2xl text-center",
-        className,
+        tone === "paper" && "border-t border-rule",
+        tone === "wash" && "border-t border-rule bg-wash",
+        ink && "bg-ink text-white",
       )}
     >
-      <div>
-        {eyebrow && (
-          <Reveal>
-            <p
-              className={cn(
-                "inline-flex items-center gap-3 text-sm font-bold tracking-[0.18em]",
-                layout === "center" && "justify-center",
-                dark ? "text-fuchsia-300" : "text-indigo-600",
-              )}
-            >
-              <span aria-hidden className="h-px w-8 bg-gradient-brand" />
-              {eyebrow}
-            </p>
-          </Reveal>
+      <div
+        className={cn(
+          "mx-auto max-w-6xl px-5 py-16 sm:px-8 sm:py-24",
+          aside && "grid gap-10 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:gap-16",
         )}
-        <Reveal delay={0.05}>
-          <h2 className="mt-4 text-3xl font-extrabold leading-[1.15] tracking-tight text-balance sm:text-4xl lg:text-[2.75rem]">
+      >
+        <div className={cn(aside ? "lg:sticky lg:top-28 lg:self-start" : "mb-12 max-w-2xl")}>
+          <h2 className="text-[1.75rem] font-semibold leading-[1.2] tracking-[-0.02em] text-balance sm:text-[2.125rem]">
             {title}
           </h2>
-        </Reveal>
+          {description && (
+            <p
+              className={cn(
+                "mt-4 max-w-[46ch] leading-relaxed text-pretty",
+                ink ? "text-white/70" : "text-muted",
+              )}
+            >
+              {description}
+            </p>
+          )}
+          {asideExtra}
+        </div>
+        <div>{children}</div>
       </div>
-
-      {description && (
-        <Reveal delay={0.1}>
-          <p
-            className={cn(
-              "text-lg leading-relaxed text-pretty",
-              dark ? "text-slate-300" : "text-slate-600",
-            )}
-          >
-            {description}
-          </p>
-        </Reveal>
-      )}
-    </div>
+    </section>
   );
 }
