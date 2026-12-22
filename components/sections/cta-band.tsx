@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
+import { contactSteps } from "@/data/site-data";
 
 /** Closing call to action on every page except the contact page itself. */
 export function CtaBand() {
@@ -15,6 +16,16 @@ export function CtaBand() {
             Gửi cho LITADA vấn đề doanh nghiệp đang vướng. Chúng tôi sẽ đề xuất cách tiếp cận,
             phạm vi và mô hình triển khai phù hợp.
           </p>
+          <ol className="mt-8 grid gap-5 sm:grid-cols-3 sm:gap-6">
+            {contactSteps.map((step, index) => (
+              <li key={step.title} className="border-t border-white/30 pt-3">
+                <p className="text-sm font-semibold">
+                  {index + 1}. {step.title}
+                </p>
+                <p className="mt-1 text-sm leading-relaxed text-white/75">{step.desc}</p>
+              </li>
+            ))}
+          </ol>
         </div>
         <Button asChild size="lg" variant="white" className="shrink-0">
           <Link href="/lien-he">Liên hệ tư vấn</Link>

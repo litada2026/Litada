@@ -30,7 +30,8 @@ export function ServicesOverview() {
                 className="absolute inset-x-0 top-0 h-1 origin-left scale-x-0 bg-gradient-brand transition-transform duration-500 group-hover:scale-x-100"
               />
               <ServiceIllustration service={cap.title} className="mb-6" />
-              <h3 className="text-xl font-bold tracking-[-0.01em]">{cap.title}</h3>
+              <h3 className="text-xl font-bold tracking-[-0.01em]">{cap.vi}</h3>
+              <p className="mt-1 text-sm font-medium text-cobalt/80">{cap.title}</p>
               <p className="mt-2 leading-relaxed text-muted">{cap.description}</p>
               <ul className="mt-5 space-y-2 border-t border-rule/60 pt-5 text-[0.9375rem] text-muted">
                 {cap.bullets.map((bullet) => (

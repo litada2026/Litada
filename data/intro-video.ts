@@ -51,7 +51,7 @@ export const introScenes: IntroScene[] = [
   },
   {
     id: "vendor",
-    label: "Chọn vendor",
+    label: "Chọn nhà cung cấp",
     narration:
       "Khi cần chọn nhà cung cấp, LITADA đứng về phía doanh nghiệp: làm rõ yêu cầu, cho các bên demo trên tình huống thật, và chấm điểm minh bạch trước khi ký hợp đồng.",
     spoken:

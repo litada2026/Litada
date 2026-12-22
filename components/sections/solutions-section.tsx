@@ -18,7 +18,7 @@ export function SolutionsSection() {
         <div className="bg-ink p-5">
           <p className="font-semibold">LITADA đảm nhận</p>
           <p className="mt-1.5 leading-relaxed text-white/70">
-            Làm rõ nhu cầu, thiết kế kiến trúc, chọn vendor và quản trị triển khai đến khi vận hành.
+            Làm rõ nhu cầu, thiết kế kiến trúc, chọn nhà cung cấp và quản trị triển khai đến khi vận hành.
           </p>
         </div>
         <div className="bg-ink p-5">

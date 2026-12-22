@@ -104,7 +104,7 @@ export function ResponsibilitySection() {
 export function VendorSelectionSection() {
   return (
     <Section
-      title="Cách LITADA chọn vendor cùng doanh nghiệp"
+      title="Cách LITADA chọn nhà cung cấp cùng doanh nghiệp"
       description="Một quy trình minh bạch để so sánh các nhà cung cấp trên cùng một tiêu chuẩn, trước khi doanh nghiệp ký hợp đồng."
     >
       <ol className="border-t border-ink">

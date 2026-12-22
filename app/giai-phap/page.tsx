@@ -1,4 +1,5 @@
 import { PageHeader } from "@/components/layout/page-header";
+import { ArchitectureBlueprints } from "@/components/sections/architecture-blueprints";
 import { CtaBand } from "@/components/sections/cta-band";
 import {
   ResponsibilitySection,
@@ -27,6 +28,7 @@ export default function SolutionsPage() {
         intro="LITADA làm rõ nhu cầu, thiết kế kiến trúc và quản trị triển khai. Đối tác công nghệ cung cấp nền tảng phù hợp với từng bài toán."
       />
       <SolutionsSection />
+      <ArchitectureBlueprints tone="paper" />
       <SolutionDetailsSection />
       <ResponsibilitySection />
       <VendorSelectionSection />

@@ -56,7 +56,10 @@ export const architectureLayers = [
 export type LayerId = (typeof architectureLayers)[number]["id"];
 
 export type Capability = {
+  /** English service name; also the anchor id on /dich-vu (see capabilitySlug). */
   title: string;
+  /** Vietnamese name shown first to visitors. */
+  vi: string;
   description: string;
   bullets: string[];
   /** Which architecture layers this service works on. */
@@ -66,77 +69,87 @@ export type Capability = {
 export const capabilities: Capability[] = [
   {
     title: "Transformation Consulting",
+    vi: "Chiến lược chuyển đổi số",
     layers: ["business", "process"],
     description:
-      "Chiến lược chuyển đổi số, mô hình vận hành và roadmap ưu tiên theo giá trị kinh doanh.",
+      "Xác định nên đầu tư công nghệ vào đâu trước, theo thứ tự nào, để ra kết quả kinh doanh.",
     bullets: [
-      "Digital maturity assessment",
-      "IT strategy & transformation roadmap",
-      "CIO / executive advisory",
-      "Operating model design",
+      "Đánh giá mức độ trưởng thành số",
+      "Chiến lược công nghệ và lộ trình chuyển đổi",
+      "Cố vấn công nghệ cho ban lãnh đạo",
+      "Thiết kế mô hình vận hành",
     ],
   },
   {
     title: "Enterprise Architecture",
+    vi: "Kiến trúc doanh nghiệp",
     layers: ["business", "process", "data", "application", "integration", "technology"],
     description:
-      "Kiến trúc hóa từ Business, Process, Data, Application, Integration đến Technology.",
+      "Vẽ bản đồ kinh doanh, quy trình, dữ liệu, ứng dụng và hạ tầng để hệ thống không còn chắp vá.",
     bullets: [
-      "Enterprise Architecture blueprint",
-      "Solution & integration architecture",
-      "API / platform landscape",
-      "Technology selection",
+      "Bản đồ kiến trúc tổng thể",
+      "Kiến trúc giải pháp và tích hợp",
+      "Bức tranh API và nền tảng",
+      "Tư vấn chọn công nghệ",
     ],
   },
   {
     title: "PMO & Project Excellence",
+    vi: "Quản lý dự án & PMO",
     layers: ["business", "process"],
     description:
-      "Thiết lập governance để dự án minh bạch, ra quyết định nhanh và kiểm soát được vendor.",
+      "Giúp dự án minh bạch tiến độ, ra quyết định nhanh và kiểm soát được nhà cung cấp.",
     bullets: [
-      "PMO setup / PMO as a Service",
-      "Project health check & rescue",
-      "Program / vendor management",
-      "KPI, risk & executive reporting",
+      "Thiết lập PMO hoặc thuê PMO theo tháng",
+      "Kiểm tra sức khỏe và cứu dự án đang trễ",
+      "Quản lý chương trình và nhà cung cấp",
+      "KPI, rủi ro và báo cáo cho lãnh đạo",
     ],
   },
   {
     title: "AI & Intelligent Enterprise",
+    vi: "Ứng dụng AI trong doanh nghiệp",
     layers: ["business", "data", "application"],
     description:
-      "Đưa AI vào doanh nghiệp có chiến lược, có use case, có governance và đo được hiệu quả.",
+      "Tìm đúng việc nên dùng AI, triển khai có kiểm soát và đo được hiệu quả.",
     bullets: [
-      "AI readiness assessment",
-      "Use-case discovery workshop",
-      "Enterprise AI roadmap",
-      "AI agent / knowledge AI advisory",
+      "Đánh giá mức sẵn sàng cho AI",
+      "Buổi làm việc tìm ứng dụng AI phù hợp",
+      "Lộ trình AI cho doanh nghiệp",
+      "Tư vấn trợ lý AI và AI tra cứu tài liệu",
     ],
   },
   {
     title: "Omnichannel & Customer Experience",
+    vi: "Bán hàng đa kênh & trải nghiệm khách hàng",
     layers: ["business", "process", "data", "application", "integration"],
     description:
-      "Thiết kế trải nghiệm xuyên suốt giữa CRM, Contact Center, web/app, loyalty, data và AI.",
+      "Kết nối CRM, tổng đài, web, app và chương trình khách hàng thân thiết thành một trải nghiệm liền mạch.",
     bullets: [
-      "Customer journey & CX blueprint",
-      "CRM / omnichannel architecture",
-      "Vendor selection",
-      "Implementation governance",
+      "Bản đồ hành trình khách hàng",
+      "Kiến trúc CRM và bán hàng đa kênh",
+      "Chọn nhà cung cấp phù hợp",
+      "Giám sát triển khai",
     ],
   },
   {
     title: "ERP & Enterprise Systems",
+    vi: "Triển khai ERP & hệ thống quản trị",
     layers: ["process", "data", "application", "integration"],
     description:
-      "Đứng về phía khách hàng để làm rõ nhu cầu, chọn giải pháp và quản trị triển khai ERP.",
+      "Đứng về phía doanh nghiệp để làm rõ nhu cầu, chọn đúng ERP và giám sát triển khai.",
     bullets: [
-      "ERP readiness & process mapping",
-      "RFP / vendor evaluation",
-      "Implementation PMO",
-      "UAT & go-live readiness",
+      "Rà soát quy trình trước khi mua ERP",
+      "Hồ sơ mời thầu và đánh giá nhà cung cấp",
+      "PMO cho dự án triển khai",
+      "Kiểm thử, nghiệm thu và sẵn sàng vận hành",
     ],
   },
 ];
+
+/** Vietnamese name of a service, looked up by its English title. */
+export const serviceViName = (title: string) =>
+  capabilities.find((cap) => cap.title === title)?.vi ?? title;
 
 export type Package = {
   duration: string;
@@ -160,7 +173,7 @@ export const packages: Package[] = [
   {
     duration: "8–12 tuần",
     title: "PMO Setup Sprint",
-    description: "Cho doanh nghiệp có nhiều dự án nhưng thiếu governance và báo cáo thống nhất.",
+    description: "Cho doanh nghiệp có nhiều dự án nhưng thiếu cơ chế quản lý và báo cáo thống nhất.",
     deliverables: [
       "mô hình vận hành PMO",
       "bộ quy trình và template",
@@ -178,7 +191,7 @@ export const packages: Package[] = [
     duration: "Theo tháng",
     title: "Executive Technology Advisory",
     description: "Cố vấn công nghệ định kỳ cho doanh nghiệp chưa cần CIO toàn thời gian.",
-    deliverables: ["buổi cố vấn hằng tháng", "rà soát vendor và giải pháp"],
+    deliverables: ["buổi cố vấn hằng tháng", "rà soát nhà cung cấp và giải pháp"],
   },
 ];
 
@@ -231,7 +244,7 @@ export const workSteps = [
   { title: "Đánh giá", desc: "Hiểu đúng hiện trạng", icon: Search },
   { title: "Thiết kế kiến trúc", desc: "Thiết kế đúng cấu trúc", icon: PencilRuler },
   { title: "Lựa chọn", desc: "Chọn đúng giải pháp", icon: ClipboardCheck },
-  { title: "Triển khai", desc: "Triển khai có governance", icon: Rocket },
+  { title: "Triển khai", desc: "Triển khai có kiểm soát", icon: Rocket },
   { title: "Vận hành", desc: "Đo lường và tối ưu", icon: Gauge },
   { title: "Chuyển giao", desc: "Đào tạo và bàn giao năng lực", icon: Users },
 ];
@@ -241,12 +254,71 @@ export const contact = {
   website: "litada.com",
   websiteUrl: "https://litada.com",
   location: "TP. Hồ Chí Minh, Việt Nam",
+  /**
+   * Fill these in to show the call and Zalo buttons across the site.
+   * phone: as dialled, e.g. "0901234567". zalo: the number or OA id after zalo.me/.
+   * Left empty on purpose: never put a made-up number here.
+   */
+  phone: "",
+  zalo: "",
+};
+
+/** First conversation with a prospect. Set free to true only once the company decides to offer it. */
+export const firstMeeting = {
+  minutes: "30–45 phút",
+  free: false,
+  online: true,
 };
 
 export const contactSteps = [
-  { title: "Bạn gửi bài toán", desc: "Vài dòng mô tả vấn đề doanh nghiệp đang vướng là đủ để bắt đầu." },
-  { title: "Hẹn buổi trao đổi", desc: "LITADA liên hệ lại để hiểu bối cảnh, mục tiêu và các ràng buộc." },
-  { title: "Nhận đề xuất", desc: "Cách tiếp cận, phạm vi và mô hình triển khai phù hợp với doanh nghiệp." },
+  {
+    title: "Bạn gửi bài toán",
+    desc: "Vài dòng mô tả vấn đề doanh nghiệp đang vướng là đủ, không cần chuẩn bị tài liệu.",
+  },
+  {
+    title: "Buổi trao đổi đầu tiên",
+    desc: `Khoảng ${firstMeeting.minutes}${firstMeeting.online ? ", trực tuyến hoặc tại văn phòng" : ""}${firstMeeting.free ? ", miễn phí" : ""}. LITADA hỏi về bối cảnh, mục tiêu và các ràng buộc.`,
+  },
+  {
+    title: "Nhận đề xuất bằng văn bản",
+    desc: "Cách tiếp cận, phạm vi, thời gian và chi phí cụ thể. Doanh nghiệp quyết định có đi tiếp hay không.",
+  },
+];
+
+/** Problems as customers describe them, each leading to the service that addresses it. */
+export const customerProblems = [
+  {
+    problem: "Mỗi phòng ban một con số",
+    symptom: "Báo cáo phải gom tay từ nhiều file Excel, họp nửa buổi chỉ để thống nhất số liệu.",
+    service: "Enterprise Architecture",
+    href: "/giai-phap",
+    linkLabel: "Giải pháp dữ liệu & báo cáo",
+  },
+  {
+    problem: "Phần mềm nhiều mà không nói chuyện với nhau",
+    symptom: "Một dữ liệu nhập ở ba nơi, CRM một kiểu, kế toán một kiểu, kho một kiểu.",
+    service: "Enterprise Architecture",
+  },
+  {
+    problem: "Dự án công nghệ cứ trễ hạn, đội chi phí",
+    symptom: "Nhà cung cấp báo đúng tiến độ, nhưng ngày vận hành cứ lùi và không ai nói rõ vì sao.",
+    service: "PMO & Project Excellence",
+  },
+  {
+    problem: "Muốn dùng AI nhưng không biết bắt đầu từ đâu",
+    symptom: "Nhân viên tự dùng các công cụ AI mỗi người một kiểu, công ty chưa có định hướng hay quy tắc chung.",
+    service: "AI & Intelligent Enterprise",
+  },
+  {
+    problem: "Sắp mua ERP nhưng sợ chọn sai",
+    symptom: "Báo giá chênh nhau nhiều lần, bản demo nào cũng đẹp, khó so sánh cho công bằng.",
+    service: "ERP & Enterprise Systems",
+  },
+  {
+    problem: "Khách hàng đến từ nhiều kênh, chăm sóc rời rạc",
+    symptom: "Website, Zalo, cửa hàng, tổng đài mỗi nơi giữ một danh sách khách hàng riêng.",
+    service: "Omnichannel & Customer Experience",
+  },
 ];
 
 export const faqs = [
@@ -260,7 +332,7 @@ export const faqs = [
   },
   {
     q: "LITADA có bán phần mềm không?",
-    a: "LITADA tư vấn, thiết kế kiến trúc và quản trị triển khai. Nền tảng công nghệ do đối tác cung cấp. Khi đánh giá và chọn vendor, LITADA đứng về phía doanh nghiệp.",
+    a: "LITADA tư vấn, thiết kế kiến trúc và quản trị triển khai. Nền tảng công nghệ do đối tác cung cấp. Khi đánh giá và chọn nhà cung cấp, LITADA đứng về phía doanh nghiệp.",
   },
   {
     q: "Có thể bắt đầu bằng đào tạo trước không?",
@@ -346,13 +418,13 @@ export const serviceDetails: ServiceDetail[] = [
     signs: [
       "Nhiều dự án chạy song song, ban điều hành thiếu bức tranh chung.",
       "Dự án trễ tiến độ, vượt ngân sách mà không rõ nguyên nhân.",
-      "Khó kiểm soát cam kết và chất lượng bàn giao của vendor.",
+      "Khó kiểm soát cam kết và chất lượng bàn giao của nhà cung cấp.",
     ],
     activities: [
       "Thiết lập mô hình PMO phù hợp với quy mô doanh nghiệp.",
       "Chuẩn hóa quy trình, template và nhịp báo cáo.",
       "Health check và lập kế hoạch cứu các dự án đang gặp vấn đề.",
-      "Quản lý vendor và rủi ro theo KPI đã thống nhất.",
+      "Quản lý nhà cung cấp và rủi ro theo KPI đã thống nhất.",
     ],
     outputs: [
       "Mô hình vận hành PMO",
@@ -391,13 +463,13 @@ export const serviceDetails: ServiceDetail[] = [
     activities: [
       "Vẽ hành trình khách hàng hiện tại và hành trình mục tiêu.",
       "Thiết kế kiến trúc CRM, Contact Center và dữ liệu khách hàng.",
-      "Hỗ trợ chọn vendor dựa trên yêu cầu đã làm rõ.",
+      "Hỗ trợ chọn nhà cung cấp dựa trên yêu cầu đã làm rõ.",
       "Quản trị triển khai cùng đối tác công nghệ.",
     ],
     outputs: [
       "Bản đồ hành trình khách hàng",
       "CX blueprint và kiến trúc mục tiêu",
-      "Bộ tiêu chí chọn vendor",
+      "Bộ tiêu chí chọn nhà cung cấp",
       "Kế hoạch triển khai theo giai đoạn",
     ],
   },
@@ -405,19 +477,19 @@ export const serviceDetails: ServiceDetail[] = [
     title: "ERP & Enterprise Systems",
     signs: [
       "Chuẩn bị triển khai ERP nhưng yêu cầu chưa rõ ràng.",
-      "Khó so sánh đề xuất giữa các vendor.",
+      "Khó so sánh đề xuất giữa các nhà cung cấp.",
       "Dự án ERP đang chạy nhưng rủi ro go-live cao.",
     ],
     activities: [
       "Khảo sát và lập bản đồ quy trình hiện tại.",
       "Viết yêu cầu và hồ sơ RFP.",
-      "Đánh giá vendor bằng demo theo kịch bản và tiêu chí có trọng số.",
+      "Đánh giá nhà cung cấp bằng demo theo kịch bản và tiêu chí có trọng số.",
       "Vận hành PMO triển khai, điều phối UAT và chuẩn bị go-live.",
     ],
     outputs: [
       "Bản đồ quy trình",
       "Hồ sơ RFP",
-      "Báo cáo đánh giá vendor",
+      "Báo cáo đánh giá nhà cung cấp",
       "Checklist UAT và go-live readiness",
     ],
   },
@@ -439,7 +511,7 @@ export const engagementModels = [
   },
   {
     title: "Quản trị triển khai",
-    desc: "LITADA làm PMO hoặc đại diện doanh nghiệp làm việc với vendor trong suốt quá trình triển khai.",
+    desc: "LITADA làm PMO hoặc đại diện doanh nghiệp làm việc với nhà cung cấp trong suốt quá trình triển khai.",
   },
 ];
 
@@ -454,7 +526,7 @@ export const serviceFaqs = [
   },
   {
     q: "Có thể kết hợp nhiều mảng trong một dự án không?",
-    a: "Có. Nhiều bài toán cần cả kiến trúc, PMO và chọn vendor. LITADA giữ một đầu mối và một kế hoạch chung cho toàn bộ phạm vi.",
+    a: "Có. Nhiều bài toán cần cả kiến trúc, PMO và chọn nhà cung cấp. LITADA giữ một đầu mối và một kế hoạch chung cho toàn bộ phạm vi.",
   },
   {
     q: "Thông tin doanh nghiệp có được bảo mật không?",
@@ -515,10 +587,10 @@ export const responsibilities: { phase: string; roles: [string, string, string] 
 
 /** /giai-phap: how LITADA runs a vendor selection on the client's side. */
 export const vendorSelectionSteps = [
-  { title: "Làm rõ yêu cầu", desc: "Yêu cầu nghiệp vụ và kỹ thuật được viết thành tài liệu trước khi gặp vendor." },
+  { title: "Làm rõ yêu cầu", desc: "Yêu cầu nghiệp vụ và kỹ thuật được viết thành tài liệu trước khi gặp nhà cung cấp." },
   { title: "Lập danh sách", desc: "Từ danh sách dài rút xuống danh sách ngắn theo quy mô, ngành và yêu cầu." },
-  { title: "Hồ sơ RFP", desc: "Mọi vendor nhận cùng một bộ yêu cầu và câu hỏi để so sánh công bằng." },
-  { title: "Demo theo kịch bản", desc: "Vendor trình diễn trên tình huống của chính doanh nghiệp, không dùng demo mẫu." },
+  { title: "Hồ sơ RFP", desc: "Mọi nhà cung cấp nhận cùng một bộ yêu cầu và câu hỏi để so sánh công bằng." },
+  { title: "Demo theo kịch bản", desc: "Nhà cung cấp trình diễn trên tình huống của chính doanh nghiệp, không dùng demo mẫu." },
   { title: "Chấm điểm có trọng số", desc: "So sánh chức năng, chi phí sở hữu, năng lực triển khai và rủi ro." },
   { title: "Đàm phán hợp đồng", desc: "Làm rõ phạm vi, mốc nghiệm thu và cam kết dịch vụ trước khi ký." },
 ];
@@ -551,7 +623,7 @@ export const programDetails: ProgramDetail[] = [
     modules: [
       "Mô hình PMO và vai trò trong tổ chức",
       "Governance và phân quyền ra quyết định",
-      "Quản trị rủi ro và vendor",
+      "Quản trị rủi ro và nhà cung cấp",
       "KPI và báo cáo danh mục dự án",
     ],
     outcome: "Bộ template và dashboard áp dụng được ngay cho các dự án đang chạy.",
@@ -626,8 +698,8 @@ export const workStepDetails = [
   },
   {
     title: "Lựa chọn",
-    detail: "Làm rõ yêu cầu, tổ chức RFP và demo theo kịch bản, chấm điểm vendor có trọng số.",
-    output: "Báo cáo đánh giá và đề xuất vendor",
+    detail: "Làm rõ yêu cầu, tổ chức RFP và demo theo kịch bản, chấm điểm nhà cung cấp có trọng số.",
+    output: "Báo cáo đánh giá và đề xuất nhà cung cấp",
   },
   {
     title: "Triển khai",

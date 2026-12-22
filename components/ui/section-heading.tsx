@@ -11,6 +11,8 @@ type SectionProps = {
   /** "aside" puts the heading in a left column beside the content; "stack" puts it above. */
   layout?: "aside" | "stack";
   tone?: "paper" | "wash" | "ink";
+  /** 1 only for the first section of a page, which then carries the page's h1. */
+  headingLevel?: 1 | 2;
   children: ReactNode;
 };
 
@@ -25,8 +27,10 @@ export function Section({
   asideExtra,
   layout = "aside",
   tone = "paper",
+  headingLevel = 2,
   children,
 }: SectionProps) {
+  const Heading = headingLevel === 1 ? "h1" : "h2";
   const aside = layout === "aside";
   const ink = tone === "ink";
 
@@ -46,9 +50,9 @@ export function Section({
         )}
       >
         <div className={cn(aside ? "lg:sticky lg:top-28 lg:self-start" : "mb-12 max-w-2xl")}>
-          <h2 className="text-[1.75rem] font-semibold leading-[1.2] tracking-[-0.02em] text-balance sm:text-[2.125rem]">
+          <Heading className="text-[1.75rem] font-semibold leading-[1.2] tracking-[-0.02em] text-balance sm:text-[2.125rem]">
             {title}
-          </h2>
+          </Heading>
           {description && (
             <p
               className={cn(

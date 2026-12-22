@@ -24,13 +24,13 @@ export function HeroSection() {
             Boutique Consulting • Technology • Academy
           </p>
 
-          <h1 className="mt-7 text-5xl font-bold leading-[1.04] tracking-[-0.03em] sm:text-6xl lg:text-7xl">
+          <h2 className="mt-7 text-5xl font-bold leading-[1.04] tracking-[-0.03em] sm:text-6xl lg:text-7xl">
             Strategy.
             <br />
             Architecture.
             <br />
             <span className="text-gradient-brand">Execution.</span>
-          </h1>
+          </h2>
 
           <p className="mt-7 max-w-xl text-lg leading-relaxed text-muted sm:text-xl">
             Từ chiến lược đến kết quả triển khai. LITADA đồng hành cùng doanh nghiệp về

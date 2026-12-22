@@ -7,6 +7,7 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNod
 
 import logo from "@/app/public/logo-mark.png";
 import { ServiceIllustration } from "@/components/service-illustrations";
+import { Button } from "@/components/ui/button";
 import { Section } from "@/components/ui/section-heading";
 import audioManifest from "@/data/intro-video-audio.json";
 import { estimateSceneMs, introScenes } from "@/data/intro-video";
@@ -26,6 +27,14 @@ const MUSIC_VOLUME_ALONE = 0.35;
 
 const voiceDurations = audioManifest.durationsMs as number[] | null;
 const hasVoice = Array.isArray(voiceDurations) && voiceDurations.length === introScenes.length;
+
+/** Credit for the synthetic voice, required by its licence (Piper) or given for transparency. */
+const voiceCredit = ((voice: string | null) => {
+  if (!hasVoice || !voice) return null;
+  if (voice.startsWith("vieneu:")) return `Giọng đọc AI "${voice.slice(7)}" tạo bằng VieNeu-TTS (giấy phép Apache 2.0).`;
+  if (voice.startsWith("piper:")) return "Giọng đọc tạo bằng Piper, mô hình huấn luyện trên bộ dữ liệu VAIS-1000 (giấy phép CC BY 4.0).";
+  return null;
+})(audioManifest.voice as string | null);
 
 const delay = (i: number, base = 0.15): CSSProperties => ({ animationDelay: `${base + i * 0.15}s` });
 
@@ -213,7 +222,7 @@ function ServicesScene() {
           >
             <ServiceIllustration service={cap.title} className="hidden rounded-[0.8cqw] sm:block" />
             <span style={{ fontSize: text(1.5, 10) }} className="block font-semibold leading-snug sm:mt-[1cqw]">
-              {cap.title}
+              {cap.vi}
             </span>
           </li>
         ))}
@@ -405,13 +414,16 @@ export function IntroVideo() {
   const [started, setStarted] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [elapsed, setElapsed] = useState(0);
-  const [muted, setMuted] = useState(false);
+  // Browsers only allow autoplay without sound, so the video starts muted.
+  const [muted, setMuted] = useState(true);
   const [subtitles, setSubtitles] = useState(true);
 
   const frameRef = useRef<HTMLDivElement>(null);
   const voiceRef = useRef<HTMLAudioElement>(null);
   const musicRef = useRef<HTMLAudioElement>(null);
   const elapsedRef = useRef(0);
+  /** Set when the viewer pauses, so scrolling back does not restart it. */
+  const userPausedRef = useRef(false);
 
   useEffect(() => {
     elapsedRef.current = elapsed;
@@ -486,27 +498,66 @@ export function IntroVideo() {
     if (musicRef.current) musicRef.current.muted = muted;
   }, [muted]);
 
-  // Pause when the video scrolls out of view
+  // Autoplay (muted) once a third of the frame is on screen; pause when it leaves.
+  // Skipped for people who ask their system for reduced motion.
   useEffect(() => {
     const el = frameRef.current;
     if (!el) return;
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (!entry.isIntersecting) setPlaying(false);
+        if (entry.intersectionRatio >= 0.35) {
+          if (reduceMotion || userPausedRef.current || elapsedRef.current >= TOTAL_MS) return;
+          setStarted(true);
+          setPlaying(true);
+        } else if (!entry.isIntersecting) {
+          setPlaying(false);
+        }
       },
-      { threshold: 0.25 },
+      { threshold: [0, 0.35] },
     );
     observer.observe(el);
     return () => observer.disconnect();
   }, []);
 
   const play = () => {
+    userPausedRef.current = false;
     if (ended) {
       setElapsed(0);
       if (musicRef.current) musicRef.current.currentTime = 0;
     }
     setStarted(true);
     setPlaying(true);
+  };
+
+  const pause = () => {
+    userPausedRef.current = true;
+    setPlaying(false);
+  };
+
+  const toggleMuted = () => {
+    const next = !muted;
+    setMuted(next);
+    // Browsers refuse to start audio before the first click, even muted, so
+    // the click that unmutes starts the current scene's voice at the right point.
+    const voice = voiceRef.current;
+    const music = musicRef.current;
+    if (!next && playing) {
+      if (voice && hasVoice) {
+        voice.muted = false;
+        const src = `/video/intro/scene-${introScenes[sceneIndex].id}.mp3`;
+        if (!voice.src.endsWith(src)) voice.src = src;
+        const offsetMs = elapsedRef.current - starts[sceneIndex];
+        if (offsetMs < voiceDurations![sceneIndex]) {
+          voice.currentTime = Math.max(0, offsetMs / 1000);
+          voice.play().catch(() => {});
+        }
+      }
+      if (music) {
+        music.muted = false;
+        music.play().catch(() => {});
+      }
+    }
   };
 
   const jumpTo = (index: number) => {
@@ -517,13 +568,23 @@ export function IntroVideo() {
   return (
     <Section
       layout="stack"
+      headingLevel={1}
       title={
         <>
-          Giới thiệu LITADA trong <span className="text-gradient-brand">{clock(TOTAL_MS).replace(":", " phút ")} giây.</span>
+          Chọn đúng công nghệ, triển khai đúng cách,{" "}
+          <span className="text-gradient-brand">không lãng phí ngân sách.</span>
         </>
       }
-      description="Doanh nghiệp thường vướng ở đâu, LITADA tiếp cận bài toán thế nào và bắt đầu cùng LITADA ra sao."
+      description={`LITADA tư vấn chuyển đổi số, kiến trúc hệ thống, quản lý dự án và ứng dụng AI cho doanh nghiệp tại Việt Nam. Xem video ${clock(TOTAL_MS).replace(":", " phút ")} giây để hiểu cách chúng tôi làm việc.`}
     >
+      <div className="-mt-6 mb-8 flex flex-wrap gap-3">
+        <Button asChild size="lg">
+          <Link href="/lien-he">Gửi bài toán cho LITADA</Link>
+        </Button>
+        <Button asChild size="lg" variant="outline">
+          <Link href="#van-de">Doanh nghiệp bạn đang gặp vấn đề gì?</Link>
+        </Button>
+      </div>
       <figure>
         <div
           ref={frameRef}
@@ -572,6 +633,17 @@ export function IntroVideo() {
             </button>
           )}
 
+          {started && muted && (
+            <button
+              type="button"
+              onClick={toggleMuted}
+              className="absolute right-3 top-3 z-10 flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-semibold text-ink shadow-xl transition-transform hover:scale-105 focus-visible:outline-white sm:right-5 sm:top-5"
+            >
+              <VolumeX aria-hidden className="h-4 w-4" />
+              Bật âm thanh
+            </button>
+          )}
+
           {/* Subtitles */}
           {started && subtitles && (
             <p
@@ -587,7 +659,7 @@ export function IntroVideo() {
             <div className="absolute inset-x-0 bottom-0 flex items-center gap-2 bg-linear-to-t from-black/60 to-transparent px-3 pb-2.5 pt-8 sm:gap-3 sm:px-6 sm:pb-4">
               <button
                 type="button"
-                onClick={() => (playing ? setPlaying(false) : play())}
+                onClick={() => (playing ? pause() : play())}
                 aria-label={playing ? "Tạm dừng" : ended ? "Xem lại" : "Phát"}
                 className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/15 hover:bg-white/25 focus-visible:outline-white"
               >
@@ -636,7 +708,7 @@ export function IntroVideo() {
               </button>
               <button
                 type="button"
-                onClick={() => setMuted((v) => !v)}
+                onClick={toggleMuted}
                 aria-label={muted ? "Bật âm thanh" : "Tắt âm thanh"}
                 className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/15 hover:bg-white/25 focus-visible:outline-white"
               >
@@ -655,11 +727,7 @@ export function IntroVideo() {
           {hasVoice
             ? "Video có thuyết minh và nhạc nền. Bấm biểu tượng loa để tắt tiếng, biểu tượng phụ đề để ẩn chữ."
             : "Video có nhạc nền và phụ đề. Bấm biểu tượng loa để tắt tiếng."}
-          {hasVoice && (audioManifest.voice as string | null)?.startsWith("piper:") && (
-            <span className="mt-1 block text-xs">
-              Giọng đọc tạo bằng Piper, mô hình huấn luyện trên bộ dữ liệu VAIS-1000 (giấy phép CC BY 4.0).
-            </span>
-          )}
+          {voiceCredit && <span className="mt-1 block text-xs">{voiceCredit}</span>}
         </figcaption>
       </figure>
     </Section>

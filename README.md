@@ -14,6 +14,37 @@ npm run dev
 
 Mở http://localhost:3000.
 
+## Chạy trên server (Next.js tự làm server)
+
+Website chạy bằng chính server của Next.js (`next start`), không xuất ra trang
+tĩnh và không cần backend riêng. Form liên hệ là API route `app/api/contact`
+chạy trong cùng tiến trình. Server chỉ cần Node.js 20 trở lên.
+
+Lần đầu:
+
+```bash
+git clone <repo> litada && cd litada
+cp .env.example .env.production   # điền RESEND_API_KEY, CONTACT_FROM_EMAIL
+npm ci
+npm run build
+npm start                          # lắng nghe cổng $PORT, mặc định 3000
+```
+
+Nên giữ tiến trình chạy nền bằng pm2 (`pm2 start npm --name litada -- start`)
+và đặt Nginx hoặc Caddy phía trước để gắn tên miền và HTTPS.
+
+Cập nhật nội dung sau này:
+
+```bash
+git pull
+npm ci
+npm run build
+pm2 restart litada
+```
+
+Phần lớn nội dung (dịch vụ, gói, số điện thoại, Zalo, buổi trao đổi đầu tiên)
+nằm trong `data/site-data.ts`; sửa file đó rồi chạy lại 3 lệnh cuối ở trên.
+
 ## Cấu trúc thư mục
 
 ```

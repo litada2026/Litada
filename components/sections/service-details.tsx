@@ -5,6 +5,7 @@ import {
   capabilitySlug,
   engagementModels,
   serviceDetails,
+  serviceViName,
 } from "@/data/site-data";
 
 function DetailList({ heading, items }: { heading: string; items: string[] }) {
@@ -36,7 +37,7 @@ export function ServiceDetailsSection() {
                   href={`#${capabilitySlug(detail.title)}`}
                   className="-ml-px block border-l-2 border-transparent pl-4 text-muted hover:border-cobalt hover:text-cobalt"
                 >
-                  {detail.title}
+                  {serviceViName(detail.title)}
                 </a>
               </li>
             ))}
@@ -55,7 +56,8 @@ export function ServiceDetailsSection() {
             >
               <div className="grid items-center gap-6 md:grid-cols-[minmax(0,1fr)_20rem] md:gap-8">
                 <div>
-                  <h3 className="text-2xl font-semibold tracking-[-0.015em]">{detail.title}</h3>
+                  <h3 className="text-2xl font-semibold tracking-[-0.015em]">{serviceViName(detail.title)}</h3>
+                  <p className="mt-1 text-sm font-medium text-cobalt/80">{detail.title}</p>
                   {cap && <p className="mt-2 max-w-[60ch] leading-relaxed text-muted">{cap.description}</p>}
                 </div>
                 <ServiceIllustration service={detail.title} className="max-w-[24rem]" />

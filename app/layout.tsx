@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Be_Vietnam_Pro } from "next/font/google";
 
 import { ChatWidget } from "@/components/chat/chat-widget";
+import { QuickContact } from "@/components/layout/quick-contact";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { site } from "@/data/seo";
@@ -95,6 +96,7 @@ export default function RootLayout({
         <SiteHeader />
         <main className="flex-1">{children}</main>
         <SiteFooter />
+        <QuickContact />
         <ChatWidget />
       </body>
     </html>

@@ -25,14 +25,36 @@ export function CtaSection() {
             ))}
           </ol>
 
-          <p className="mt-10 border-t border-white/30 pt-5 text-[0.9375rem] text-white/80">
-            Hoặc email trực tiếp{" "}
-            <a href={`mailto:${contact.email}`} className="font-semibold text-white underline underline-offset-4">
-              {contact.email}
-            </a>
-            <br />
-            {contact.location}
-          </p>
+          <div className="mt-10 space-y-1.5 border-t border-white/30 pt-5 text-[0.9375rem] text-white/80">
+            <p>
+              Hoặc email trực tiếp{" "}
+              <a href={`mailto:${contact.email}`} className="font-semibold text-white underline underline-offset-4">
+                {contact.email}
+              </a>
+            </p>
+            {contact.phone && (
+              <p>
+                Điện thoại{" "}
+                <a href={`tel:${contact.phone}`} className="font-semibold text-white underline underline-offset-4">
+                  {contact.phone}
+                </a>
+              </p>
+            )}
+            {contact.zalo && (
+              <p>
+                Zalo{" "}
+                <a
+                  href={`https://zalo.me/${contact.zalo}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold text-white underline underline-offset-4"
+                >
+                  nhắn tin cho LITADA
+                </a>
+              </p>
+            )}
+            <p>{contact.location}</p>
+          </div>
         </div>
 
         <ContactForm />

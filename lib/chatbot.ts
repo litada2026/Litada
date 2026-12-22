@@ -10,8 +10,10 @@ import {
   capabilities,
   capabilitySlug,
   contact,
+  contactSteps,
   expertNetwork,
   faqs,
+  firstMeeting,
   packages,
   solutionPillars,
   workSteps,
@@ -55,11 +57,11 @@ const capabilityKeywords: Record<string, string[]> = {
   ],
   "Enterprise Architecture": [
     "kien truc", "enterprise architecture", "ea", "tich hop", "api", "blueprint",
-    "lua chon cong nghe",
+    "lua chon cong nghe", "roi rac", "nhap lieu", "nhieu phan mem", "khong ket noi",
   ],
   "PMO & Project Excellence": [
     "pmo", "du an", "quan tri du an", "project", "governance", "vendor", "cham tien do",
-    "cuu du an",
+    "cuu du an", "tre han", "tre tien do", "vuot ngan sach", "nha cung cap",
   ],
   "AI & Intelligent Enterprise": [
     "ai", "tri tue nhan tao", "agent", "ung dung ai", "use case", "genai", "llm",
@@ -75,14 +77,25 @@ const capabilityKeywords: Record<string, string[]> = {
 
 const capabilityEntries: Entry[] = capabilities.map((cap) => ({
   keywords: capabilityKeywords[cap.title] ?? [],
-  text: `${cap.title}: ${cap.description}\n\nLITADA thường làm:\n${cap.bullets
+  text: `${cap.vi} (${cap.title}): ${cap.description}\n\nLITADA thường làm:\n${cap.bullets
     .map((b) => `• ${b}`)
     .join("\n")}`,
-  links: [{ label: `Xem ${cap.title}`, href: `/dich-vu#${capabilitySlug(cap.title)}` }],
+  links: [{ label: `Xem ${cap.vi}`, href: `/dich-vu#${capabilitySlug(cap.title)}` }],
   suggestions: ["Các gói để bắt đầu", "Liên hệ LITADA"],
 }));
 
 const faq = (index: number) => faqs[index].a;
+
+/** How to reach LITADA, listing only the channels that are set. */
+function contactText() {
+  const ways = [
+    contact.phone && `• Gọi ${contact.phone}`,
+    contact.zalo && "• Nhắn Zalo (nút Zalo ở góc trái màn hình)",
+    `• Email ${contact.email}`,
+    "• Điền form ở trang Liên hệ",
+  ].filter(Boolean);
+  return `Bạn có thể liên hệ LITADA qua:\n${ways.join("\n")}\n\nVăn phòng: ${contact.location}.`;
+}
 
 const entries: Entry[] = [
   {
@@ -100,7 +113,7 @@ const entries: Entry[] = [
       "dich vu", "tu van gi", "nhung gi", "lam gi", "linh vuc", "mang tu van", "cung cap gi", "ho tro gi",
     ],
     text: `LITADA tư vấn ở sáu mảng:\n${capabilities
-      .map((c) => `• ${c.title}`)
+      .map((c) => `• ${c.vi}`)
       .join("\n")}\n\nBạn quan tâm mảng nào? Mình nói chi tiết hơn.`,
     links: [{ label: "Xem tất cả dịch vụ", href: "/dich-vu" }],
     suggestions: ["Tư vấn chuyển đổi số", "Tư vấn PMO", "Ứng dụng AI", "Triển khai ERP"],
@@ -129,7 +142,10 @@ const entries: Entry[] = [
     links: [{ label: "Xem các gói", href: "/dich-vu#packages" }],
   },
   {
-    keywords: ["phan mem", "ban phan mem", "nen tang", "platform", "giai phap", "data", "bi", "dashboard", "du lieu"],
+    keywords: [
+      "phan mem", "ban phan mem", "nen tang", "platform", "giai phap", "data", "bi", "dashboard", "du lieu",
+      "bao cao", "so lieu", "excel", "khong khop",
+    ],
     text: `${faq(2)}\n\nBa nhóm giải pháp:\n${solutionPillars
       .map((s) => `• ${s.title}: ${s.desc}`)
       .join("\n")}`,
@@ -162,8 +178,15 @@ const entries: Entry[] = [
       "lien he", "email", "dia chi", "o dau", "van phong", "hotline", "sdt", "so dien thoai",
       "gap", "hen", "trao doi", "tu van truc tiep",
     ],
-    text: `Bạn có thể email ${contact.email} hoặc điền form ở trang Liên hệ. LITADA sẽ liên hệ lại để hẹn buổi trao đổi.\n\nVăn phòng: ${contact.location}.`,
-    links: [{ label: "Đến trang Liên hệ", href: "/lien-he" }],
+    text: contactText(),
+    links: [{ label: "Gửi bài toán ở trang Liên hệ", href: "/lien-he" }],
+  },
+  {
+    keywords: ["buoi dau", "buoi dau tien", "mien phi", "tu van mien phi", "bat dau the nao", "bat dau nhu the nao"],
+    text: `Bắt đầu với LITADA gồm ba bước:\n${contactSteps
+      .map((step, i) => `${i + 1}. ${step.title}: ${step.desc}`)
+      .join("\n")}${firstMeeting.free ? "" : "\n\nĐiều kiện của buổi trao đổi đầu tiên sẽ được LITADA xác nhận khi hẹn lịch."}`,
+    links: [{ label: "Gửi bài toán ở trang Liên hệ", href: "/lien-he" }],
   },
   {
     keywords: ["litada la", "ve litada", "gioi thieu", "cong ty", "litada"],
@@ -174,7 +197,7 @@ const entries: Entry[] = [
 ];
 
 const fallback: BotReply = {
-  text: "Câu này mình chưa có câu trả lời sẵn. Bạn thử chọn một chủ đề bên dưới, hoặc gửi câu hỏi cho đội tư vấn của LITADA nhé.",
+  text: `Câu này mình chưa có câu trả lời sẵn. Bạn thử chọn một chủ đề bên dưới, hoặc hỏi trực tiếp đội tư vấn của LITADA.\n\n${contactText()}`,
   links: [{ label: "Hỏi đội tư vấn", href: "/lien-he" }],
   suggestions: starterSuggestions,
 };

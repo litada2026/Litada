@@ -43,7 +43,7 @@ function LayerStack({ active }: { active: number }) {
         })}
       </div>
       <figcaption aria-live="polite" className="mt-4 text-sm leading-relaxed text-muted">
-        <span className="font-semibold text-ink">{cap.title}</span> tác động lên{" "}
+        <span className="font-semibold text-ink">{cap.vi}</span> tác động lên{" "}
         {cap.layers.length === architectureLayers.length
           ? "cả sáu tầng kiến trúc."
           : `tầng ${layerGloss(cap.layers)}.`}
@@ -102,7 +102,7 @@ export function CoreCapabilitiesSection() {
                   active === index && "lg:text-cobalt",
                 )}
               >
-                {cap.title}
+                {cap.vi}
               </h3>
               <p className="mt-2 leading-relaxed text-muted">{cap.description}</p>
               <p className="mt-3 text-sm text-cobalt lg:hidden">
