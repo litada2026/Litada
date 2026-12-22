@@ -24,7 +24,7 @@ Lần đầu:
 
 ```bash
 git clone <repo> litada && cd litada
-cp .env.example .env.production   # điền RESEND_API_KEY, CONTACT_FROM_EMAIL
+cp .env.example .env.production   # điền SMTP_HOST, SMTP_USER, SMTP_PASS
 npm ci
 npm run build
 npm start                          # lắng nghe cổng $PORT, mặc định 3000

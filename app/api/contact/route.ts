@@ -1,15 +1,44 @@
 import { NextResponse } from "next/server";
+import nodemailer, { type Transporter } from "nodemailer";
 
 import { contact } from "@/data/site-data";
 
 /*
- * Receives the contact form and emails it to LITADA through Resend
- * (https://resend.com). Configure in the hosting environment, never in code:
- *   RESEND_API_KEY      API key from Resend
- *   CONTACT_FROM_EMAIL  sender on a domain verified in Resend, e.g. "Website LITADA <web@litada.com>"
- *   CONTACT_TO_EMAIL    optional; defaults to the public contact address
+ * Receives the contact form and emails it to LITADA through the company
+ * mailbox over SMTP. Configure on the server (.env.production), never in code:
+ *   SMTP_HOST           e.g. smtp.gmail.com or the mail host's SMTP server
+ *   SMTP_PORT           465 (SSL) or 587 (STARTTLS); default 465
+ *   SMTP_USER           mailbox login, e.g. it@litada.com
+ *   SMTP_PASS           mailbox password or app password
+ *   CONTACT_FROM_EMAIL  optional sender; defaults to SMTP_USER
+ *   CONTACT_TO_EMAIL    optional recipient; defaults to the public contact address
  * Without them the route answers 503 and the form offers other ways to send.
  */
+
+export const runtime = "nodejs";
+
+let transporter: Transporter | null = null;
+
+function getTransporter() {
+  const host = process.env.SMTP_HOST;
+  const user = process.env.SMTP_USER;
+  const pass = process.env.SMTP_PASS;
+  if (!host || !user || !pass) return null;
+  if (!transporter) {
+    const port = Number(process.env.SMTP_PORT) || 465;
+    transporter = nodemailer.createTransport({
+      host,
+      port,
+      secure: port === 465,
+      auth: { user, pass },
+      // Fail fast so the visitor gets the fallback instead of a long wait.
+      connectionTimeout: 10_000,
+      greetingTimeout: 10_000,
+      socketTimeout: 20_000,
+    });
+  }
+  return transporter;
+}
 
 type Payload = {
   name?: unknown;
@@ -25,6 +54,9 @@ const limits = { name: 100, company: 150, reach: 120, topic: 120, message: 4000 
 
 const clean = (value: unknown, max: number) =>
   typeof value === "string" ? value.trim().slice(0, max) : "";
+
+/** Single-line fields end up in mail headers, so line breaks are collapsed. */
+const line = (value: unknown, max: number) => clean(value, max).replace(/[\r\n]+/g, " ");
 
 /** Best-effort throttle per IP; resets when the server instance restarts. */
 const recent = new Map<string, number[]>();
@@ -50,10 +82,10 @@ export async function POST(request: Request) {
   // Bots that fill the hidden field get a normal-looking answer and nothing is sent.
   if (clean(body.website, 200)) return NextResponse.json({ ok: true });
 
-  const name = clean(body.name, limits.name);
-  const company = clean(body.company, limits.company);
-  const reach = clean(body.reach, limits.reach);
-  const topic = clean(body.topic, limits.topic);
+  const name = line(body.name, limits.name);
+  const company = line(body.company, limits.company);
+  const reach = line(body.reach, limits.reach);
+  const topic = line(body.topic, limits.topic);
   const message = clean(body.message, limits.message);
 
   if (!name || reach.length < 6 || !topic || message.length < 10) {
@@ -63,10 +95,10 @@ export async function POST(request: Request) {
   const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
   if (throttled(ip)) return NextResponse.json({ error: "rate_limited" }, { status: 429 });
 
-  const apiKey = process.env.RESEND_API_KEY;
-  const from = process.env.CONTACT_FROM_EMAIL;
+  const mailer = getTransporter();
+  if (!mailer) return NextResponse.json({ error: "not_configured" }, { status: 503 });
+  const from = process.env.CONTACT_FROM_EMAIL || process.env.SMTP_USER!;
   const to = process.env.CONTACT_TO_EMAIL || contact.email;
-  if (!apiKey || !from) return NextResponse.json({ error: "not_configured" }, { status: 503 });
 
   const replyTo = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(reach) ? reach : undefined;
   const text = [
@@ -78,20 +110,16 @@ export async function POST(request: Request) {
     message,
   ].join("\n");
 
-  const res = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-    body: JSON.stringify({
+  try {
+    await mailer.sendMail({
       from,
-      to: [to],
+      to,
       subject: `[Website] ${topic}: ${company || name}`,
       text,
-      ...(replyTo ? { reply_to: replyTo } : {}),
-    }),
-  });
-
-  if (!res.ok) {
-    console.error("Contact email failed", res.status, await res.text());
+      ...(replyTo ? { replyTo } : {}),
+    });
+  } catch (error) {
+    console.error("Contact email failed", error);
     return NextResponse.json({ error: "send_failed" }, { status: 502 });
   }
   return NextResponse.json({ ok: true });
