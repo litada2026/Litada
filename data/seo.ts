@@ -12,10 +12,14 @@ export const site = {
 /** Ảnh chia sẻ do app/[lang]/opengraph-image.tsx tạo, mỗi ngôn ngữ một địa chỉ. */
 function shareImage(lang: Locale) {
   return {
-    url: lang === defaultLocale ? '/opengraph-image' : `/${lang}/opengraph-image`,
+    // ?v= changes whenever the card's design changes, so Zalo and Facebook fetch the new picture instead of a cached one.
+    url: `${lang === defaultLocale ? '' : `/${lang}`}/opengraph-image?v=2`,
     width: 1200,
     height: 630,
-    alt: 'LITADA Consulting: Strategy. Architecture. Execution.'
+    alt:
+      lang === defaultLocale
+        ? 'LITADA Consulting: chọn đúng công nghệ, triển khai đúng cách, không lãng phí ngân sách.'
+        : 'LITADA Consulting: the right technology, built the right way, without wasted budget.'
   }
 }
 
