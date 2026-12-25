@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 
+import { drawingText, type Translate } from "@/dictionaries/drawings";
+import type { Locale } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 /*
@@ -76,12 +78,14 @@ function Label({
 }
 
 /** Transformation Consulting: maturity rising along a phased roadmap. */
-function RoadmapIllustration({ className }: { className?: string }) {
+type IllustrationProps = { className?: string; tr: Translate };
+
+function RoadmapIllustration({ className, tr }: IllustrationProps) {
   const id = "il-tc";
   const bars = [30, 50, 74, 100, 130];
   return (
-    <Frame id={id} className={className} title="Roadmap chuyển đổi: từ hiện trạng, qua lộ trình, đến mục tiêu">
-      <Label x={28} y={44} anchor="start" size={15}>Roadmap chuyển đổi</Label>
+    <Frame id={id} className={className} title={tr("Roadmap chuyển đổi: từ hiện trạng, qua lộ trình, đến mục tiêu")}>
+      <Label x={28} y={44} anchor="start" size={15}>{tr("Roadmap chuyển đổi")}</Label>
       <rect x="28" y="56" width="110" height="6" rx="3" fill={PLACEHOLDER} />
       <rect x="28" y="68" width="80" height="6" rx="3" fill={PLACEHOLDER} />
 
@@ -96,9 +100,7 @@ function RoadmapIllustration({ className }: { className?: string }) {
           fill={i < 2 ? RULE : `url(#${id}-v)`}
         />
       ))}
-      <Label x={28} y={244} anchor="start" size={12} weight={400} fill={MUTED}>
-        Mức độ trưởng thành số
-      </Label>
+      <Label x={28} y={244} anchor="start" size={12} weight={400} fill={MUTED}>{tr("Mức độ trưởng thành số")}</Label>
 
       <path
         d="M226 205 C266 205 264 140 298 140 S336 70 372 66"
@@ -114,15 +116,15 @@ function RoadmapIllustration({ className }: { className?: string }) {
       ].map(([cx, cy]) => (
         <circle key={cx} cx={cx} cy={cy} r="8" fill="white" stroke={`url(#${id}-g)`} strokeWidth="4" />
       ))}
-      <Label x={226} y={234} size={12}>Hiện trạng</Label>
-      <Label x={298} y={120} size={12}>Lộ trình</Label>
-      <Label x={388} y={44} anchor="end" size={12}>Mục tiêu</Label>
+      <Label x={226} y={234} size={12}>{tr("Hiện trạng")}</Label>
+      <Label x={298} y={120} size={12}>{tr("Lộ trình")}</Label>
+      <Label x={388} y={44} anchor="end" size={12}>{tr("Mục tiêu")}</Label>
     </Frame>
   );
 }
 
 /** Enterprise Architecture: six layers joined to systems through an API bus. */
-function LayersIllustration({ className }: { className?: string }) {
+function LayersIllustration({ className, tr }: IllustrationProps) {
   const id = "il-ea";
   const layers = ["Business", "Process", "Data", "Application", "Integration", "Technology"];
   const fills = ["#3346f0", "#4a41ee", "#603dec", "#7738ea", "#8d34e8", "#a42fe6"];
@@ -132,7 +134,7 @@ function LayersIllustration({ className }: { className?: string }) {
     { label: "Data", y: 166 },
   ];
   return (
-    <Frame id={id} className={className} title="Kiến trúc sáu tầng kết nối các hệ thống qua lớp tích hợp API">
+    <Frame id={id} className={className} title={tr("Kiến trúc sáu tầng kết nối các hệ thống qua lớp tích hợp API")}>
       {layers.map((name, i) => {
         const y = 22 + i * 34;
         return (
@@ -152,13 +154,13 @@ function LayersIllustration({ className }: { className?: string }) {
           <Label x={336} y={s.y + 25}>{s.label}</Label>
         </g>
       ))}
-      <Label x={322} y={240} size={12} weight={400} fill={MUTED}>Tích hợp qua API</Label>
+      <Label x={322} y={240} size={12} weight={400} fill={MUTED}>{tr("Tích hợp qua API")}</Label>
     </Frame>
   );
 }
 
 /** PMO: a portfolio view with timeline bars and red, amber, green status. */
-function PortfolioIllustration({ className }: { className?: string }) {
+function PortfolioIllustration({ className, tr }: IllustrationProps) {
   const id = "il-pmo";
   const rows = [
     { y: 72, off: 0, w: 120, status: "#22c55e" },
@@ -167,12 +169,12 @@ function PortfolioIllustration({ className }: { className?: string }) {
     { y: 168, off: 20, w: 150, status: "#22c55e" },
   ];
   return (
-    <Frame id={id} className={className} title="Bảng theo dõi danh mục dự án với tiến độ và trạng thái từng dự án">
+    <Frame id={id} className={className} title={tr("Bảng theo dõi danh mục dự án với tiến độ và trạng thái từng dự án")}>
       <rect x="16" y="16" width="368" height="228" rx="14" fill="white" stroke={RULE} />
       {[34, 48, 62].map((cx) => (
         <circle key={cx} cx={cx} cy="34" r="4" fill={RULE} />
       ))}
-      <Label x={84} y={39} anchor="start">Danh mục dự án</Label>
+      <Label x={84} y={39} anchor="start">{tr("Danh mục dự án")}</Label>
       <line x1="16" y1="50" x2="384" y2="50" stroke={RULE} />
       {rows.map((r) => (
         <g key={r.y}>
@@ -183,7 +185,7 @@ function PortfolioIllustration({ className }: { className?: string }) {
         </g>
       ))}
       <rect x="32" y="196" width="156" height="36" rx="8" fill={TINT} />
-      <Label x={44} y={219} anchor="start" size={12} weight={500} fill={MUTED}>Tiến độ</Label>
+      <Label x={44} y={219} anchor="start" size={12} weight={500} fill={MUTED}>{tr("Tiến độ")}</Label>
       <polyline
         points="112,224 128,218 144,220 160,210 176,204"
         fill="none"
@@ -193,7 +195,7 @@ function PortfolioIllustration({ className }: { className?: string }) {
         strokeLinejoin="round"
       />
       <rect x="212" y="196" width="156" height="36" rx="8" fill={TINT} />
-      <Label x={224} y={219} anchor="start" size={12} weight={500} fill={MUTED}>Rủi ro</Label>
+      <Label x={224} y={219} anchor="start" size={12} weight={500} fill={MUTED}>{tr("Rủi ro")}</Label>
       <polyline
         points="292,204 308,208 324,206 340,216 356,222"
         fill="none"
@@ -207,10 +209,10 @@ function PortfolioIllustration({ className }: { className?: string }) {
 }
 
 /** AI: internal documents feed an AI agent that answers questions. */
-function KnowledgeAiIllustration({ className }: { className?: string }) {
+function KnowledgeAiIllustration({ className, tr }: IllustrationProps) {
   const id = "il-ai";
   return (
-    <Frame id={id} className={className} title="Tài liệu nội bộ được AI agent dùng để trả lời câu hỏi">
+    <Frame id={id} className={className} title={tr("Tài liệu nội bộ được AI agent dùng để trả lời câu hỏi")}>
       {[
         [28, 60],
         [40, 72],
@@ -222,7 +224,7 @@ function KnowledgeAiIllustration({ className }: { className?: string }) {
       <rect x="62" y="112" width="40" height="5" rx="2.5" fill={PLACEHOLDER} />
       <rect x="62" y="124" width="44" height="5" rx="2.5" fill={PLACEHOLDER} />
       <rect x="62" y="136" width="30" height="5" rx="2.5" fill={PLACEHOLDER} />
-      <Label x={78} y={206} size={12} weight={400} fill={MUTED}>Tài liệu nội bộ</Label>
+      <Label x={78} y={206} size={12} weight={400} fill={MUTED}>{tr("Tài liệu nội bộ")}</Label>
 
       <path d="M132 130 H156 M150 124 L157 130 L150 136" fill="none" stroke={LINE} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
 
@@ -242,13 +244,13 @@ function KnowledgeAiIllustration({ className }: { className?: string }) {
       <rect x="282" y="134" width="96" height="48" rx="14" fill={TINT} stroke={RULE} />
       <rect x="296" y="150" width="60" height="5" rx="2.5" fill="#c9cdfa" />
       <rect x="296" y="162" width="40" height="5" rx="2.5" fill="#c9cdfa" />
-      <Label x={330} y={206} size={12} weight={400} fill={MUTED}>Câu trả lời</Label>
+      <Label x={330} y={206} size={12} weight={400} fill={MUTED}>{tr("Câu trả lời")}</Label>
     </Frame>
   );
 }
 
 /** Omnichannel: every channel around one customer profile. */
-function OmnichannelIllustration({ className }: { className?: string }) {
+function OmnichannelIllustration({ className, tr }: IllustrationProps) {
   const id = "il-omni";
   const channels = [
     { label: "Web", x: 200, y: 38 },
@@ -259,7 +261,7 @@ function OmnichannelIllustration({ className }: { className?: string }) {
     { label: "Tổng đài", x: 110, y: 84 },
   ];
   return (
-    <Frame id={id} className={className} title="Các kênh web, app, email, chat, cửa hàng và tổng đài cùng nối về một hồ sơ khách hàng">
+    <Frame id={id} className={className} title={tr("Các kênh web, app, email, chat, cửa hàng và tổng đài cùng nối về một hồ sơ khách hàng")}>
       <circle cx="200" cy="130" r="92" fill="none" stroke={`url(#${id}-g)`} strokeWidth="2" strokeDasharray="5 7" opacity="0.5" />
       {channels.map((c) => (
         <line key={c.label} x1="200" y1="130" x2={c.x} y2={c.y} stroke={LINE} strokeWidth="1.5" />
@@ -270,30 +272,30 @@ function OmnichannelIllustration({ className }: { className?: string }) {
       {channels.map((c) => (
         <g key={c.label}>
           <rect x={c.x - 40} y={c.y - 14} width="80" height="28" rx="14" fill="white" stroke={RULE} />
-          <Label x={c.x} y={c.y + 4.5} size={12.5}>{c.label}</Label>
+          <Label x={c.x} y={c.y + 4.5} size={12.5}>{tr(c.label)}</Label>
         </g>
       ))}
-      <Label x={24} y={246} anchor="start" size={12} weight={400} fill={MUTED}>Một hồ sơ khách hàng</Label>
+      <Label x={24} y={246} anchor="start" size={12} weight={400} fill={MUTED}>{tr("Một hồ sơ khách hàng")}</Label>
     </Frame>
   );
 }
 
 /** ERP: business modules around one shared core and one source of data. */
-function ErpIllustration({ className }: { className?: string }) {
+function ErpIllustration({ className, tr }: IllustrationProps) {
   const id = "il-erp";
   const left = ["Tài chính", "Mua hàng", "Kho"];
   const right = ["Bán hàng", "Nhân sự", "Sản xuất"];
   const ys = [40, 113, 186];
   return (
-    <Frame id={id} className={className} title="Các module tài chính, mua hàng, kho, bán hàng, nhân sự và sản xuất dùng chung một hệ thống ERP">
+    <Frame id={id} className={className} title={tr("Các module tài chính, mua hàng, kho, bán hàng, nhân sự và sản xuất dùng chung một hệ thống ERP")}>
       {ys.map((y, i) => (
         <g key={y}>
           <path d={`M120 ${y + 17} C140 ${y + 17} 140 130 160 130`} fill="none" stroke={LINE} strokeWidth="2" />
           <path d={`M280 ${y + 17} C260 ${y + 17} 260 130 240 130`} fill="none" stroke={LINE} strokeWidth="2" />
           <rect x="24" y={y} width="96" height="34" rx="10" fill="white" stroke={RULE} />
-          <Label x={72} y={y + 21.5}>{left[i]}</Label>
+          <Label x={72} y={y + 21.5}>{tr(left[i])}</Label>
           <rect x="280" y={y} width="96" height="34" rx="10" fill="white" stroke={RULE} />
-          <Label x={328} y={y + 21.5}>{right[i]}</Label>
+          <Label x={328} y={y + 21.5}>{tr(right[i])}</Label>
         </g>
       ))}
       <rect x="160" y="95" width="80" height="70" rx="16" fill={`url(#${id}-g)`} />
@@ -305,12 +307,12 @@ function ErpIllustration({ className }: { className?: string }) {
       <line x1="174" y1="192" x2="174" y2="218" stroke={RULE} />
       <line x1="226" y1="192" x2="226" y2="218" stroke={RULE} />
       <ellipse cx="200" cy="192" rx="26" ry="7" fill="white" stroke={RULE} />
-      <Label x={200} y={246} size={12} weight={400} fill={MUTED}>Dữ liệu chung</Label>
+      <Label x={200} y={246} size={12} weight={400} fill={MUTED}>{tr("Dữ liệu chung")}</Label>
     </Frame>
   );
 }
 
-const byService: Record<string, (props: { className?: string }) => ReactNode> = {
+const byService: Record<string, (props: IllustrationProps) => ReactNode> = {
   "Transformation Consulting": RoadmapIllustration,
   "Enterprise Architecture": LayersIllustration,
   "PMO & Project Excellence": PortfolioIllustration,
@@ -320,7 +322,15 @@ const byService: Record<string, (props: { className?: string }) => ReactNode> = 
 };
 
 /** The illustration for a service, by its title. Renders nothing for unknown titles. */
-export function ServiceIllustration({ service, className }: { service: string; className?: string }) {
+export function ServiceIllustration({
+  service,
+  lang,
+  className,
+}: {
+  service: string;
+  lang: Locale;
+  className?: string;
+}) {
   const Illustration = byService[service];
-  return Illustration ? <Illustration className={className} /> : null;
+  return Illustration ? <Illustration className={className} tr={drawingText(lang)} /> : null;
 }

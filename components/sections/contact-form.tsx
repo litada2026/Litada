@@ -3,13 +3,9 @@
 import { useState, type FormEvent } from "react";
 
 import { Button } from "@/components/ui/button";
-import { capabilities, contact } from "@/data/site-data";
-
-const topics = [
-  ...capabilities.map((cap) => cap.vi),
-  "Đào tạo (LITADA Academy)",
-  "Chưa rõ, cần trao đổi thêm",
-];
+import { contact } from "@/data/site-data";
+import type { Dictionary } from "@/dictionaries/vi";
+import { fill, type Locale } from "@/lib/i18n";
 
 const field =
   "mt-1.5 w-full rounded-[3px] border border-white/30 bg-white px-3.5 py-2.5 text-ink placeholder:text-muted/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white";
@@ -25,7 +21,17 @@ type Status =
  * offline, rate limited), the visitor keeps what they typed and gets other ways
  * to reach LITADA instead of a dead end.
  */
-export function ContactForm() {
+export function ContactForm({
+  lang,
+  t,
+  serviceNames,
+}: {
+  lang: Locale;
+  t: Dictionary["contactForm"];
+  /** Service names in the page language, used as the first topics. */
+  serviceNames: string[];
+}) {
+  const topics = [...serviceNames, ...t.extraTopics];
   const [status, setStatus] = useState<Status>({ kind: "idle" });
   const [copied, setCopied] = useState(false);
 
@@ -40,14 +46,15 @@ export function ContactForm() {
       topic: get("topic"),
       message: get("message"),
       website: get("website"),
+      lang,
     };
 
-    const subject = `[${payload.topic}] Yêu cầu tư vấn từ ${payload.company || payload.name}`;
+    const subject = fill(t.mailSubject, { topic: payload.topic, from: payload.company || payload.name });
     const body = [
-      `Họ tên: ${payload.name}`,
-      `Công ty: ${payload.company}`,
-      `Liên hệ lại qua: ${payload.reach}`,
-      `Mảng quan tâm: ${payload.topic}`,
+      `${t.mailName}: ${payload.name}`,
+      `${t.mailCompany}: ${payload.company}`,
+      `${t.mailReach}: ${payload.reach}`,
+      `${t.mailTopic}: ${payload.topic}`,
       "",
       payload.message,
     ].join("\n");
@@ -74,17 +81,21 @@ export function ContactForm() {
   if (status.kind === "sent") {
     return (
       <div role="status" className="rounded-2xl bg-white p-8 text-ink">
-        <p className="text-xl font-semibold">Đã gửi bài toán cho LITADA.</p>
+        <p className="text-xl font-semibold">{t.sentTitle}</p>
         <p className="mt-2 leading-relaxed text-muted">
-          LITADA sẽ liên hệ lại qua <span className="font-semibold text-ink">{status.reach}</span> để hẹn buổi trao đổi
-          đầu tiên.
+          {t.sentText.split("{reach}").map((part, i) => (
+            <span key={i}>
+              {i > 0 && <span className="font-semibold text-ink">{status.reach}</span>}
+              {part}
+            </span>
+          ))}
         </p>
         <button
           type="button"
           onClick={() => setStatus({ kind: "idle" })}
           className="mt-5 text-sm font-semibold text-cobalt underline underline-offset-4"
         >
-          Gửi thêm một bài toán khác
+          {t.sendAnother}
         </button>
       </div>
     );
@@ -93,22 +104,22 @@ export function ContactForm() {
   return (
     <form onSubmit={handleSubmit} className="grid gap-5 sm:grid-cols-2">
       <label className="text-[0.9375rem] font-medium">
-        Họ tên
+        {t.name}
         <input name="name" required maxLength={100} autoComplete="name" className={field} />
       </label>
       <label className="text-[0.9375rem] font-medium">
-        Công ty
+        {t.company}
         <input name="company" maxLength={150} autoComplete="organization" className={field} />
       </label>
       <label className="text-[0.9375rem] font-medium sm:col-span-2">
-        Số điện thoại, Zalo hoặc email để LITADA liên hệ lại
-        <input name="reach" required minLength={6} maxLength={120} autoComplete="tel" className={field} />
+        {t.reach}
+        <input name="reach" required minLength={6} maxLength={120} autoComplete={lang === "vi" ? "tel" : "email"} className={field} />
       </label>
       <label className="text-[0.9375rem] font-medium sm:col-span-2">
-        Mảng bạn quan tâm
+        {t.topic}
         <select name="topic" required defaultValue="" className={field}>
           <option value="" disabled>
-            Chọn một mảng
+            {t.topicPlaceholder}
           </option>
           {topics.map((topic) => (
             <option key={topic}>{topic}</option>
@@ -116,14 +127,14 @@ export function ContactForm() {
         </select>
       </label>
       <label className="text-[0.9375rem] font-medium sm:col-span-2">
-        Bài toán doanh nghiệp đang gặp
+        {t.message}
         <textarea
           name="message"
           required
           minLength={10}
           maxLength={4000}
           rows={5}
-          placeholder="Ví dụ: chúng tôi có 4 dự án chạy song song nhưng ban giám đốc không có báo cáo chung."
+          placeholder={t.messagePlaceholder}
           className={field}
         />
       </label>
@@ -135,10 +146,10 @@ export function ContactForm() {
 
       <div className="sm:col-span-2">
         <Button type="submit" size="lg" variant="white" disabled={status.kind === "sending"}>
-          {status.kind === "sending" ? "Đang gửi…" : "Gửi bài toán cho LITADA"}
+          {status.kind === "sending" ? t.sending : t.submit}
         </Button>
         <p className="mt-3 text-sm text-white/70">
-          Thông tin chỉ dùng để LITADA liên hệ lại với bạn về bài toán này.
+          {t.privacy}
         </p>
       </div>
 
@@ -146,10 +157,10 @@ export function ContactForm() {
         <div role="alert" className="rounded-2xl bg-white p-6 text-ink sm:col-span-2">
           <p className="font-semibold">
             {status.reason === "invalid"
-              ? "Vui lòng kiểm tra lại: cần họ tên, cách liên hệ lại và mô tả bài toán (ít nhất 10 ký tự)."
+              ? t.invalid
               : status.reason === "busy"
-                ? "Bạn vừa gửi nhiều lần. Vui lòng thử lại sau ít phút, hoặc liên hệ trực tiếp:"
-                : "Chưa gửi tự động được. Nội dung bạn nhập vẫn còn, hãy gửi bằng một trong các cách sau:"}
+                ? t.busy
+                : t.unavailable}
           </p>
           {status.reason !== "invalid" && (
             <div className="mt-4 flex flex-wrap gap-2.5">
@@ -157,7 +168,7 @@ export function ContactForm() {
                 href={`mailto:${contact.email}?subject=${encodeURIComponent(status.subject)}&body=${encodeURIComponent(status.body)}`}
                 className="rounded-full bg-cobalt px-4 py-2 text-sm font-semibold text-white hover:bg-cobalt-deep"
               >
-                Gửi qua email
+                {t.sendEmail}
               </a>
               <button
                 type="button"
@@ -167,16 +178,16 @@ export function ContactForm() {
                 }}
                 className="rounded-full border border-rule px-4 py-2 text-sm font-semibold hover:border-cobalt hover:text-cobalt"
               >
-                {copied ? "Đã sao chép nội dung" : "Sao chép nội dung"}
+                {copied ? t.copied : t.copy}
               </button>
-              {contact.zalo && (
+              {contact.zalo && lang === "vi" && (
                 <a
                   href={`https://zalo.me/${contact.zalo}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="rounded-full border border-rule px-4 py-2 text-sm font-semibold hover:border-cobalt hover:text-cobalt"
                 >
-                  Nhắn Zalo
+                  {t.zalo}
                 </a>
               )}
               {contact.phone && (
@@ -184,13 +195,13 @@ export function ContactForm() {
                   href={`tel:${contact.phone}`}
                   className="rounded-full border border-rule px-4 py-2 text-sm font-semibold hover:border-cobalt hover:text-cobalt"
                 >
-                  Gọi {contact.phone}
+                  {fill(t.call, { phone: contact.phone })}
                 </a>
               )}
             </div>
           )}
           {status.reason !== "invalid" && (
-            <p className="mt-3 text-sm text-muted">Email nhận: {contact.email}</p>
+            <p className="mt-3 text-sm text-muted">{fill(t.inbox, { email: contact.email })}</p>
           )}
         </div>
       )}

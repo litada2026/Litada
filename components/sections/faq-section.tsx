@@ -1,7 +1,7 @@
 import { Plus } from "lucide-react";
 
 import { Section } from "@/components/ui/section-heading";
-import { faqs } from "@/data/site-data";
+import { getContent, getDictionary } from "@/lib/dictionary";
 
 type Faq = { q: string; a: string };
 
@@ -12,16 +12,15 @@ type FaqSectionProps = {
   tone?: "paper" | "wash";
 };
 
-export function FaqSection({
-  items = faqs,
-  title = "Câu hỏi thường gặp",
-  description = "Những điều doanh nghiệp thường muốn biết trước buổi trao đổi đầu tiên.",
-  tone = "paper",
-}: FaqSectionProps) {
+/** Without items, shows the general FAQ of the current language. */
+export async function FaqSection({ items, title, description, tone = "paper" }: FaqSectionProps) {
+  const t = (await getDictionary()).faq;
+  const list = items ?? (await getContent()).faqs;
+
   return (
-    <Section id="faq" tone={tone} title={title} description={description}>
+    <Section id="faq" tone={tone} title={title ?? t.title} description={description ?? t.description}>
       <div className="border-t border-ink">
-        {items.map((item) => (
+        {list.map((item) => (
           <details key={item.q} className="group border-b border-rule">
             <summary className="flex cursor-pointer list-none items-start justify-between gap-6 py-5 text-lg font-semibold [&::-webkit-details-marker]:hidden">
               {item.q}

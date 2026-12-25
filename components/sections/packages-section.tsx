@@ -1,15 +1,19 @@
 import { PackageTimeline } from "@/components/illustrations";
 import { Section } from "@/components/ui/section-heading";
-import { packages } from "@/data/site-data";
+import { getContent, getDictionary, getLocale } from "@/lib/dictionary";
 
-export function PackagesSection() {
+export async function PackagesSection() {
+  const lang = await getLocale();
+  const t = (await getDictionary()).packages;
+  const { packages } = await getContent();
+
   return (
     <Section
       id="packages"
       tone="wash"
-      title="Bắt đầu bằng một gói tư vấn ngắn"
-      description="Không cần khởi động bằng một dự án lớn. Một sprint ngắn đủ để thấy rõ vấn đề, roadmap và quyết định tiếp theo."
-      asideExtra={<PackageTimeline />}
+      title={t.title}
+      description={t.description}
+      asideExtra={<PackageTimeline lang={lang} />}
     >
       <ul className="border-t border-ink">
         {packages.map((pkg) => (
@@ -22,7 +26,7 @@ export function PackagesSection() {
               <h3 className="text-xl font-semibold tracking-[-0.01em]">{pkg.title}</h3>
               <p className="mt-1 text-muted">{pkg.description}</p>
               <p className="mt-4 max-w-[62ch] text-[0.9375rem] leading-relaxed">
-                <span className="font-semibold">Bạn nhận được: </span>
+                <span className="font-semibold">{t.youGet} </span>
                 {pkg.deliverables.join(", ")}.
               </p>
             </div>

@@ -1,11 +1,14 @@
 import { Section } from "@/components/ui/section-heading";
-import { principles, workStepDetails } from "@/data/site-data";
+import { getContent, getDictionary } from "@/lib/dictionary";
 
-export function PrinciplesSection() {
+export async function PrinciplesSection() {
+  const t = (await getDictionary()).principles;
+  const { principles } = await getContent();
+
   return (
     <Section
-      title="Nguyên tắc làm việc"
-      description="Năm điều LITADA giữ trong mọi dự án, dù là một sprint ngắn hay một chương trình chuyển đổi nhiều năm."
+      title={t.title}
+      description={t.description}
     >
       <dl className="border-t border-ink">
         {principles.map((item) => (
@@ -23,11 +26,14 @@ export function PrinciplesSection() {
 }
 
 /** What happens in each process step and what it produces. */
-export function ProcessDetailsSection() {
+export async function ProcessDetailsSection() {
+  const t = (await getDictionary()).processDetails;
+  const { workStepDetails } = await getContent();
+
   return (
     <Section
-      title="Điều gì diễn ra ở từng bước"
-      description="Mỗi bước có việc cụ thể và một kết quả bàn giao, để doanh nghiệp luôn biết dự án đang ở đâu."
+      title={t.title}
+      description={t.description}
     >
       <ol className="border-t border-ink">
         {workStepDetails.map((step, index) => (
@@ -42,7 +48,7 @@ export function ProcessDetailsSection() {
               <h3 className="text-lg font-semibold">{step.title}</h3>
               <p className="mt-1.5 max-w-[60ch] leading-relaxed text-muted">{step.detail}</p>
               <p className="mt-3 text-[0.9375rem]">
-                <span className="font-semibold">Đầu ra: </span>
+                <span className="font-semibold">{t.output} </span>
                 {step.output}
               </p>
             </div>

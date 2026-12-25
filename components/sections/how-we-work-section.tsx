@@ -1,7 +1,12 @@
 import { Section } from "@/components/ui/section-heading";
-import { workSteps } from "@/data/site-data";
+import { workStepIcons } from "@/data/site-data";
+import { getContent, getDictionary } from "@/lib/dictionary";
 
-export function HowWeWorkSection() {
+export async function HowWeWorkSection() {
+  const t = (await getDictionary()).howWeWork;
+  const { workSteps } = await getContent();
+  const steps = workSteps.map((step, index) => ({ ...step, icon: workStepIcons[index] }));
+
   return (
     <Section
       id="process"
@@ -9,10 +14,10 @@ export function HowWeWorkSection() {
       tone="wash"
       title={
         <>
-          Một hành trình <span className="text-gradient-brand">liền mạch.</span>
+          {t.titleStart} <span className="text-gradient-brand">{t.titleAccent}</span>
         </>
       }
-      description="Sáu bước nối tiếp nhau. Doanh nghiệp có thể bắt đầu với LITADA ở bất kỳ bước nào, từ đánh giá hiện trạng đến đào tạo đội ngũ."
+      description={t.description}
     >
       <div className="relative">
         {/* Connector: vertical on mobile, horizontal through the icon centres on desktop */}
@@ -26,7 +31,7 @@ export function HowWeWorkSection() {
         />
 
         <ol className="relative grid gap-8 lg:grid-cols-6 lg:gap-4">
-          {workSteps.map((step, index) => (
+          {steps.map((step, index) => (
             <li
               key={step.title}
               className="group flex items-start gap-5 lg:flex-col lg:items-center lg:text-center"
@@ -35,7 +40,7 @@ export function HowWeWorkSection() {
                 <step.icon aria-hidden className="h-7 w-7" />
               </span>
               <div className="pt-1.5 lg:pt-5">
-                <p className="text-xs font-bold text-cobalt/70">Bước {index + 1}</p>
+                <p className="text-xs font-bold text-cobalt/70">{t.step} {index + 1}</p>
                 <p className="mt-1 text-lg font-bold">{step.title}</p>
                 <p className="mt-1 text-[0.9375rem] text-muted">{step.desc}</p>
               </div>

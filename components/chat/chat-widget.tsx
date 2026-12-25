@@ -6,19 +6,17 @@ import { SendHorizontal, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 
 import { Mascot } from "@/components/chat/mascot";
-import { reply, starterSuggestions, type BotReply } from "@/lib/chatbot";
+import type { Dictionary } from "@/dictionaries/vi";
+import { reply, type BotReply, type Knowledge } from "@/lib/chatbot";
 import { cn } from "@/lib/utils";
 
 type Message = { id: number; from: "bot" | "user" } & BotReply;
 
-const welcome: BotReply = {
-  text: "Chào bạn! Mình là trợ lý của LITADA. Bạn muốn tìm hiểu điều gì?",
-  suggestions: starterSuggestions,
-};
-
 const GREETED_KEY = "litada-chat-greeted";
 
-export function ChatWidget() {
+/** knowledge is built on the server for the page language (lib/chatbot-knowledge.ts). */
+export function ChatWidget({ t, knowledge }: { t: Dictionary["chat"]; knowledge: Knowledge }) {
+  const welcome: BotReply = { text: t.welcome, suggestions: knowledge.starters };
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<Message[]>([{ id: 0, from: "bot", ...welcome }]);
   const [input, setInput] = useState("");
@@ -75,7 +73,7 @@ export function ChatWidget() {
     const delay = 450 + Math.min(text.length * 12, 600);
     timers.current.push(
       window.setTimeout(() => {
-        setMessages((m) => [...m, { id: nextId.current++, from: "bot", ...reply(text) }]);
+        setMessages((m) => [...m, { id: nextId.current++, from: "bot", ...reply(text, knowledge) }]);
         setTyping(false);
       }, delay),
     );
@@ -95,7 +93,7 @@ export function ChatWidget() {
           <motion.section
             key="panel"
             role="dialog"
-            aria-label="Trợ lý LITADA"
+            aria-label={t.name}
             initial={{ opacity: 0, y: 12, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 12, scale: 0.98 }}
@@ -106,13 +104,13 @@ export function ChatWidget() {
             <header className="flex items-center gap-3 bg-gradient-brand px-4 py-3 text-white">
               <Mascot className="h-11 w-11 ring-2 ring-white" />
               <div className="min-w-0 flex-1">
-                <p className="font-semibold leading-tight">Trợ lý LITADA</p>
-                <p className="text-[0.8125rem] text-white/75">Bản demo, trả lời theo nội dung website</p>
+                <p className="font-semibold leading-tight">{t.name}</p>
+                <p className="text-[0.8125rem] text-white/75">{t.subtitle}</p>
               </div>
               <button
                 type="button"
                 onClick={closeChat}
-                aria-label="Đóng trợ lý"
+                aria-label={t.closePanel}
                 className="rounded-md p-1.5 hover:bg-white/15 focus-visible:outline-white"
               >
                 <X className="h-5 w-5" />
@@ -156,7 +154,7 @@ export function ChatWidget() {
               )}
 
               {typing && (
-                <div className="flex items-end gap-2" aria-label="Trợ lý đang trả lời">
+                <div className="flex items-end gap-2" aria-label={t.typing}>
                   <Mascot className="h-7 w-7" />
                   <div className="flex gap-1 rounded-lg rounded-bl-sm border border-rule bg-white px-3.5 py-3.5">
                     {[0, 1, 2].map((i) => (
@@ -188,7 +186,7 @@ export function ChatWidget() {
 
             <form onSubmit={onSubmit} className="flex items-center gap-2 border-t border-rule bg-white p-3">
               <label htmlFor="chat-input" className="sr-only">
-                Câu hỏi của bạn
+                {t.inputLabel}
               </label>
               <input
                 id="chat-input"
@@ -197,13 +195,13 @@ export function ChatWidget() {
                 onChange={(e) => setInput(e.target.value)}
                 maxLength={300}
                 autoComplete="off"
-                placeholder="Nhập câu hỏi, ví dụ: tư vấn ERP"
+                placeholder={t.placeholder}
                 className="min-w-0 flex-1 rounded-md border border-rule bg-paper px-3 py-2.5 text-[0.9375rem] placeholder:text-muted/70"
               />
               <button
                 type="submit"
                 disabled={!input.trim() || typing}
-                aria-label="Gửi câu hỏi"
+                aria-label={t.send}
                 className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-cobalt text-white hover:bg-cobalt-deep disabled:opacity-40"
               >
                 <SendHorizontal className="h-5 w-5" />
@@ -224,12 +222,12 @@ export function ChatWidget() {
               className="relative flex items-center gap-2 rounded-lg border border-rule bg-white py-2.5 pl-3.5 pr-2 text-[0.9375rem] shadow-lg"
             >
               <button type="button" onClick={openChat} className="text-left">
-                Chào bạn! Cần tìm hiểu dịch vụ nào?
+                {t.teaser}
               </button>
               <button
                 type="button"
                 onClick={dismissTeaser}
-                aria-label="Ẩn lời chào"
+                aria-label={t.hideTeaser}
                 className="rounded p-1 text-muted hover:bg-wash hover:text-ink"
               >
                 <X className="h-4 w-4" />
@@ -242,7 +240,7 @@ export function ChatWidget() {
           ref={launcherRef}
           type="button"
           onClick={() => (open ? closeChat() : openChat())}
-          aria-label={open ? "Đóng trợ lý LITADA" : "Mở trợ lý LITADA"}
+          aria-label={open ? t.close : t.open}
           aria-expanded={open}
           className={cn(
             "flex h-16 w-16 items-center justify-center overflow-hidden rounded-full border-[3px] border-white bg-wash shadow-[0_12px_30px_-8px_rgb(51_70_240/0.5)] transition-transform duration-200 hover:-translate-y-0.5 motion-reduce:hover:translate-y-0",

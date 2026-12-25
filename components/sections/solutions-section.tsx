@@ -1,30 +1,34 @@
 import { SolutionsDiagram } from "@/components/illustrations";
 import { Section } from "@/components/ui/section-heading";
-import { solutionPillars } from "@/data/site-data";
+import { getContent, getDictionary, getLocale } from "@/lib/dictionary";
 
-export function SolutionsSection() {
+export async function SolutionsSection() {
+  const lang = await getLocale();
+  const t = (await getDictionary()).solutions;
+  const { solutionPillars } = await getContent();
+
   return (
     <Section
       id="solutions"
       layout="stack"
       tone="ink"
-      title="Ba nhóm giải pháp, một mô hình quản trị"
-      description="LITADA phụ trách tư vấn, kiến trúc và quản trị triển khai. Đối tác công nghệ đảm nhận nền tảng và năng lực chuyên sâu."
+      title={t.title}
+      description={t.description}
     >
-      <SolutionsDiagram />
+      <SolutionsDiagram lang={lang} />
 
       {/* On small screens the diagram is too dense; the same split is stated in words. */}
       <div className="grid gap-px overflow-hidden rounded-[3px] bg-white/15 text-[0.9375rem] md:hidden">
         <div className="bg-ink p-5">
-          <p className="font-semibold">LITADA đảm nhận</p>
+          <p className="font-semibold">{t.litadaTitle}</p>
           <p className="mt-1.5 leading-relaxed text-white/70">
-            Làm rõ nhu cầu, thiết kế kiến trúc, chọn nhà cung cấp và quản trị triển khai đến khi vận hành.
+            {t.litadaText}
           </p>
         </div>
         <div className="bg-ink p-5">
-          <p className="font-semibold">Đối tác công nghệ đảm nhận</p>
+          <p className="font-semibold">{t.partnerTitle}</p>
           <p className="mt-1.5 leading-relaxed text-white/70">
-            Nền tảng CRM, Contact Center, dữ liệu, AI, cloud và năng lực kỹ thuật chuyên sâu.
+            {t.partnerText}
           </p>
         </div>
       </div>

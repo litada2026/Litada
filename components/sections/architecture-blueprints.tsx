@@ -66,10 +66,13 @@ import {
   Zap,
   type LucideIcon,
 } from "lucide-react";
-import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { createContext, useContext, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 
 import { Section } from "@/components/ui/section-heading";
 import { capabilitySlug } from "@/data/site-data";
+import { drawingText, type Translate } from "@/dictionaries/drawings";
+import type { Dictionary } from "@/dictionaries/vi";
+import { href, type Locale, type PageKey } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 /*
@@ -85,11 +88,22 @@ const ramp = ["#3346f0", "#4a41ee", "#603dec", "#7738ea", "#8d34e8", "#a42fe6"];
 
 /* ------------------------------------------------------------ primitives */
 
+/**
+ * Labels are written in Vietnamese inside the drawings; tr() swaps them for
+ * the page language using dictionaries/drawings.ts.
+ */
+const DrawingContext = createContext<{ tr: Translate; t: Dictionary["blueprints"] | null }>({
+  tr: (text) => text,
+  t: null,
+});
+const useTr = () => useContext(DrawingContext).tr;
+
 function Node({ icon: Icon, label }: Item) {
+  const tr = useTr();
   return (
     <div className="flex min-w-0 items-center gap-2 rounded-lg border border-rule bg-white px-2.5 py-2 text-[0.8125rem] font-medium leading-tight text-ink">
       <Icon aria-hidden className="h-4 w-4 shrink-0 text-cobalt" />
-      <span className="min-w-0">{label}</span>
+      <span className="min-w-0">{tr(label)}</span>
     </div>
   );
 }
@@ -107,11 +121,13 @@ function Layer({
   items: Item[];
   className?: string;
 }) {
+  const tr = useTr();
+  const shownGloss = gloss && tr(gloss) !== tr(name) ? tr(gloss) : null;
   return (
     <div className={cn("grid grid-cols-[8.5rem_1fr] overflow-hidden rounded-xl border border-rule bg-paper", className)}>
       <div style={{ backgroundColor: color }} className="flex flex-col justify-center px-3 py-2.5 text-white">
-        <span className="text-[0.875rem] font-semibold leading-tight">{name}</span>
-        {gloss && <span className="mt-0.5 text-[0.6875rem] text-white/80">{gloss}</span>}
+        <span className="text-[0.875rem] font-semibold leading-tight">{tr(name)}</span>
+        {shownGloss && <span className="mt-0.5 text-[0.6875rem] text-white/80">{shownGloss}</span>}
       </div>
       <div
         className="grid gap-2 p-2.5"
@@ -128,26 +144,28 @@ function Layer({
 /** Arrow between two stacked layers, with what passes between them. */
 function Down({ label, both }: { label?: string; both?: boolean }) {
   const Icon = both ? ArrowDownUp : ArrowDown;
+  const tr = useTr();
   return (
     <div className="flex h-7 items-center justify-center gap-2 text-[0.6875rem] text-muted" aria-hidden>
       <Icon className="h-3.5 w-3.5 text-violet" />
-      {label && <span>{label}</span>}
+      {label && <span>{tr(label)}</span>}
     </div>
   );
 }
 
 function Rail({ title, icon: Icon, items }: { title: string; icon: LucideIcon; items: string[] }) {
+  const tr = useTr();
   return (
     <div className="flex flex-1 flex-col rounded-xl border border-dashed border-violet/40 bg-wash/70 p-3">
       <p className="flex items-center gap-2 text-[0.8125rem] font-semibold text-ink">
         <Icon aria-hidden className="h-4 w-4 text-violet" />
-        {title}
+        {tr(title)}
       </p>
       <ul className="mt-2.5 space-y-1.5 text-[0.75rem] leading-snug text-muted">
         {items.map((item) => (
           <li key={item} className="flex gap-1.5">
             <span aria-hidden className="mt-[0.4rem] h-1 w-1 shrink-0 rounded-full bg-violet" />
-            {item}
+            {tr(item)}
           </li>
         ))}
       </ul>
@@ -362,10 +380,11 @@ function ProductDrawing() {
 }
 
 function DataColumn({ title, color, items }: { title: string; color: string; items: Item[] }) {
+  const tr = useTr();
   return (
     <div className="flex flex-col overflow-hidden rounded-xl border border-rule bg-paper">
       <p style={{ backgroundColor: color }} className="px-3 py-2 text-[0.8125rem] font-semibold text-white">
-        {title}
+        {tr(title)}
       </p>
       <div className="flex flex-1 flex-col gap-2 p-2.5">
         {items.map((item) => (
@@ -377,6 +396,7 @@ function DataColumn({ title, color, items }: { title: string; color: string; ite
 }
 
 function DataDrawing() {
+  const tr = useTr();
   const columns: { title: string; items: Item[] }[] = [
     {
       title: "Nguồn",
@@ -438,7 +458,7 @@ function DataDrawing() {
       <div className="mt-3 rounded-xl border border-dashed border-violet/40 bg-wash/70 p-3">
         <p className="flex items-center gap-2 text-[0.8125rem] font-semibold text-ink">
           <Landmark aria-hidden className="h-4 w-4 text-violet" />
-          Quản trị dữ liệu, áp dụng xuyên suốt
+          {tr("Quản trị dữ liệu, áp dụng xuyên suốt")}
         </p>
         <div className="mt-2.5 grid grid-cols-5 gap-2">
           {[
@@ -517,6 +537,7 @@ function AiDrawing() {
 }
 
 function PmoDrawing() {
+  const { tr, t } = useContext(DrawingContext);
   const phases = ["Khởi động", "Lập kế hoạch", "Triển khai", "Kiểm soát", "Bàn giao"];
   const gates = ["Duyệt phạm vi", "Duyệt kế hoạch", "Duyệt nghiệm thu", "Duyệt vận hành chính thức"];
   const lanes: { name: string; icon: LucideIcon; cells: string[] }[] = [
@@ -567,14 +588,16 @@ function PmoDrawing() {
               style={{ backgroundColor: ramp[i + 1] }}
               className="rounded-lg px-3 py-2 text-center text-[0.8125rem] font-semibold text-white"
             >
-              {phase}
+              {tr(phase)}
             </p>
             {i < gates.length && (
               <span
-                title={gates[i]}
+                title={tr(gates[i])}
                 className="absolute -right-[0.95rem] top-1/2 z-10 h-4 w-4 -translate-y-1/2 rotate-45 border-2 border-white bg-ink"
               >
-                <span className="sr-only">Cổng phê duyệt: {gates[i]}</span>
+                <span className="sr-only">
+                  {t?.gate} {tr(gates[i])}
+                </span>
               </span>
             )}
           </div>
@@ -584,7 +607,7 @@ function PmoDrawing() {
         <div />
         {phases.map((phase, i) => (
           <p key={phase} className="text-right text-[0.6875rem] font-medium text-ink/70">
-            {i < gates.length ? `◆ ${gates[i]}` : ""}
+            {i < gates.length ? `◆ ${tr(gates[i])}` : ""}
           </p>
         ))}
       </div>
@@ -592,11 +615,11 @@ function PmoDrawing() {
         <div key={lane.name} className={cn(grid, "rounded-xl border border-rule bg-paper py-2 pr-2")}>
           <p className="flex items-center gap-2 border-r border-rule px-3 text-[0.8125rem] font-semibold text-ink">
             <lane.icon aria-hidden className="h-4 w-4 shrink-0 text-cobalt" />
-            {lane.name}
+            {tr(lane.name)}
           </p>
           {lane.cells.map((cell) => (
             <p key={cell} className="rounded-lg border border-rule bg-white px-2.5 py-2 text-[0.75rem] leading-snug text-ink">
-              {cell}
+              {tr(cell)}
             </p>
           ))}
         </div>
@@ -604,17 +627,17 @@ function PmoDrawing() {
       <div className={cn(grid, "rounded-xl border border-dashed border-violet/40 bg-wash/70 py-2 pr-2")}>
         <p className="flex items-center gap-2 px-3 text-[0.8125rem] font-semibold text-ink">
           <ScrollText aria-hidden className="h-4 w-4 shrink-0 text-violet" />
-          Đầu ra
+          {tr("Đầu ra")}
         </p>
         {outputs.map((output) => (
           <p key={output} className="flex items-center gap-1.5 px-1 text-[0.75rem] font-medium text-ink">
             <FileText aria-hidden className="h-3.5 w-3.5 shrink-0 text-violet" />
-            {output}
+            {tr(output)}
           </p>
         ))}
       </div>
       <p className="pt-1 text-[0.75rem] text-muted">
-        Mỗi ◆ là một cổng phê duyệt: dự án chỉ sang giai đoạn sau khi doanh nghiệp đồng ý.
+        {t?.gateNote}
       </p>
     </div>
   );
@@ -622,84 +645,50 @@ function PmoDrawing() {
 
 /* ---------------------------------------------------------------- gallery */
 
-type Blueprint = {
-  id: string;
-  label: string;
-  title: string;
-  summary: string;
-  useWhen: string[];
-  link: { href: string; label: string };
-  Drawing: () => ReactNode;
-};
-
-const blueprints: Blueprint[] = [
+/** The six drawings, in the order of blueprints.items in the dictionaries. */
+const blueprints: { id: string; link: { page: PageKey; hash?: string }; Drawing: () => ReactNode }[] = [
   {
     id: "doanh-nghiep",
-    label: "Kiến trúc doanh nghiệp",
-    title: "Từ chiến lược đến hạ tầng, trên một bản đồ",
-    summary:
-      "Sáu tầng kiến trúc nối mục tiêu kinh doanh với quy trình, dữ liệu, ứng dụng và hạ tầng, để mỗi khoản đầu tư công nghệ đều trả lời được: nó phục vụ mục tiêu nào.",
-    useWhen: ["Có nhiều hệ thống rời rạc", "Sắp đầu tư công nghệ lớn", "Cần lộ trình chuyển đổi nhiều năm"],
-    link: { href: `/dich-vu#${capabilitySlug("Enterprise Architecture")}`, label: "Dịch vụ Enterprise Architecture" },
+    link: { page: "services", hash: capabilitySlug("Enterprise Architecture") },
     Drawing: EnterpriseDrawing,
   },
   {
     id: "he-thong",
-    label: "Kiến trúc hệ thống",
-    title: "Các hệ thống nói chuyện với nhau thế nào",
-    summary:
-      "Từ kênh khách hàng đi qua lớp truy cập, dịch vụ nghiệp vụ, tích hợp, dữ liệu đến hạ tầng. Bảo mật và vận hành được thiết kế xuyên suốt, không gắn thêm ở cuối.",
-    useWhen: ["Kết nối CRM, ERP và các kênh bán", "Thay thế hệ thống cũ", "Đánh giá đề xuất kỹ thuật của nhà cung cấp"],
-    link: { href: `/dich-vu#${capabilitySlug("ERP & Enterprise Systems")}`, label: "Dịch vụ ERP & Enterprise Systems" },
+    link: { page: "services", hash: capabilitySlug("ERP & Enterprise Systems") },
     Drawing: SystemDrawing,
   },
   {
     id: "san-pham",
-    label: "Kiến trúc sản phẩm",
-    title: "Một sản phẩm số gồm những khối nào",
-    summary:
-      "Tách phần người dùng nhìn thấy, các mô-đun nghiệp vụ và dịch vụ dùng chung, để đội phát triển làm song song và sản phẩm mở rộng được mà không phải viết lại.",
-    useWhen: ["Xây app, website bán hàng hoặc cổng khách hàng", "Lên phạm vi cho phiên bản đầu tiên", "Chọn mua sẵn hay tự xây"],
-    link: { href: `/dich-vu#${capabilitySlug("Omnichannel & Customer Experience")}`, label: "Dịch vụ Omnichannel & CX" },
+    link: { page: "services", hash: capabilitySlug("Omnichannel & Customer Experience") },
     Drawing: ProductDrawing,
   },
-  {
-    id: "du-lieu",
-    label: "Kiến trúc dữ liệu",
-    title: "Dữ liệu đi từ nguồn đến quyết định",
-    summary:
-      "Dữ liệu được thu thập từ các hệ thống, làm sạch qua từng vùng lưu trữ, thống nhất định nghĩa chỉ số, rồi mới phục vụ báo cáo, phân tích và AI.",
-    useWhen: ["Mỗi phòng ban một con số", "Báo cáo phải làm tay bằng Excel", "Chuẩn bị dữ liệu cho AI"],
-    link: { href: "/giai-phap", label: "Giải pháp Data & BI" },
-    Drawing: DataDrawing,
-  },
+  { id: "du-lieu", link: { page: "solutions" }, Drawing: DataDrawing },
   {
     id: "ai",
-    label: "Kiến trúc AI",
-    title: "AI làm việc trong doanh nghiệp, có kiểm soát",
-    summary:
-      "Yêu cầu được điều phối tới đúng agent. Agent dùng công cụ và tri thức nội bộ để làm việc. Con người duyệt các bước quan trọng, mọi thao tác đều được ghi lại và đo lường.",
-    useWhen: ["Tìm use case AI đáng đầu tư", "Xây trợ lý tri thức nội bộ", "Đặt quy tắc dùng AI an toàn"],
-    link: { href: `/dich-vu#${capabilitySlug("AI & Intelligent Enterprise")}`, label: "Dịch vụ AI & Intelligent Enterprise" },
+    link: { page: "services", hash: capabilitySlug("AI & Intelligent Enterprise") },
     Drawing: AiDrawing,
   },
   {
     id: "quan-ly-du-an",
-    label: "Quy trình quản lý dự án",
-    title: "Ai làm gì, ở giai đoạn nào",
-    summary:
-      "Năm giai đoạn với cổng phê duyệt ở giữa. Vai trò của doanh nghiệp, PMO và nhà cung cấp được tách rõ, kèm đầu ra cụ thể cho từng giai đoạn.",
-    useWhen: ["Dự án hay trễ hạn, vượt ngân sách", "Làm việc với nhiều nhà cung cấp", "Thiết lập PMO lần đầu"],
-    link: { href: `/dich-vu#${capabilitySlug("PMO & Project Excellence")}`, label: "Dịch vụ PMO & Project Excellence" },
+    link: { page: "services", hash: capabilitySlug("PMO & Project Excellence") },
     Drawing: PmoDrawing,
   },
 ];
 
-export function ArchitectureBlueprints({ tone = "wash" }: { tone?: "paper" | "wash" }) {
+export function ArchitectureBlueprints({
+  tone = "wash",
+  lang,
+  t,
+}: {
+  tone?: "paper" | "wash";
+  lang: Locale;
+  t: Dictionary["blueprints"];
+}) {
   const [active, setActive] = useState(0);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const baseId = useId();
   const blueprint = blueprints[active];
+  const text = t.items[active];
   const { Drawing } = blueprint;
 
   const onKeyDown = (e: KeyboardEvent<HTMLButtonElement>) => {
@@ -718,12 +707,12 @@ export function ArchitectureBlueprints({ tone = "wash" }: { tone?: "paper" | "wa
       tone={tone}
       title={
         <>
-          Bản vẽ kiến trúc, <span className="text-gradient-brand">trước khi viết dòng code đầu tiên.</span>
+          {t.titleStart} <span className="text-gradient-brand">{t.titleAccent}</span>
         </>
       }
-      description="Sáu mô hình tham chiếu LITADA dùng để cùng doanh nghiệp nhìn rõ bài toán. Mỗi dự án sẽ có bản vẽ riêng theo thực tế của doanh nghiệp."
+      description={t.description}
     >
-      <div role="tablist" aria-label="Chọn bản vẽ" className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
+      <div role="tablist" aria-label={t.tabsLabel} className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
         {blueprints.map((b, i) => (
           <button
             key={b.id}
@@ -745,7 +734,7 @@ export function ArchitectureBlueprints({ tone = "wash" }: { tone?: "paper" | "wa
                 : "border-rule bg-white text-ink hover:border-cobalt/40 hover:text-cobalt",
             )}
           >
-            {b.label}
+            {t.items[i].label}
           </button>
         ))}
       </div>
@@ -758,21 +747,24 @@ export function ArchitectureBlueprints({ tone = "wash" }: { tone?: "paper" | "wa
       >
         <div className="grid gap-6 border-b border-rule p-6 sm:p-8 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:gap-10">
           <div>
-            <h3 className="text-xl font-semibold tracking-[-0.01em] text-ink sm:text-2xl">{blueprint.title}</h3>
-            <p className="mt-3 max-w-[60ch] leading-relaxed text-muted">{blueprint.summary}</p>
+            <h3 className="text-xl font-semibold tracking-[-0.01em] text-ink sm:text-2xl">{text.title}</h3>
+            <p className="mt-3 max-w-[60ch] leading-relaxed text-muted">{text.summary}</p>
           </div>
           <div>
-            <p className="text-sm font-semibold text-ink">Phù hợp khi doanh nghiệp</p>
+            <p className="text-sm font-semibold text-ink">{t.useWhen}</p>
             <ul className="mt-2 space-y-1.5 text-[0.9375rem] text-muted">
-              {blueprint.useWhen.map((item) => (
+              {text.useWhen.map((item) => (
                 <li key={item} className="flex gap-2">
                   <span aria-hidden className="mt-[0.6rem] h-1.5 w-1.5 shrink-0 rounded-full bg-gradient-brand" />
                   {item}
                 </li>
               ))}
             </ul>
-            <Link href={blueprint.link.href} className="mt-4 inline-block text-sm font-semibold text-cobalt hover:underline">
-              {blueprint.link.label}
+            <Link
+              href={href(lang, blueprint.link.page, blueprint.link.hash)}
+              className="mt-4 inline-block text-sm font-semibold text-cobalt hover:underline"
+            >
+              {text.linkLabel}
             </Link>
           </div>
         </div>
@@ -780,13 +772,15 @@ export function ArchitectureBlueprints({ tone = "wash" }: { tone?: "paper" | "wa
         <div className="relative bg-grid">
           <div className="overflow-x-auto">
             <figure className="min-w-[52rem] p-4 sm:p-6">
-              <Drawing key={blueprint.id} />
+              <DrawingContext.Provider value={{ tr: drawingText(lang), t }}>
+                <Drawing key={blueprint.id} />
+              </DrawingContext.Provider>
               <figcaption className="mt-4 text-[0.75rem] text-muted">
-                Mô hình tham chiếu do LITADA biên soạn để minh họa cách tiếp cận, không phải sơ đồ của một khách hàng cụ thể.
+                {t.caption}
               </figcaption>
             </figure>
           </div>
-          <p className="border-t border-rule px-4 py-2 text-[0.75rem] text-muted sm:hidden">Vuốt ngang để xem toàn bộ bản vẽ.</p>
+          <p className="border-t border-rule px-4 py-2 text-[0.75rem] text-muted sm:hidden">{t.swipe}</p>
         </div>
       </div>
     </Section>

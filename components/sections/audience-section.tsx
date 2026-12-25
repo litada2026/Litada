@@ -1,9 +1,12 @@
 import { Section } from "@/components/ui/section-heading";
-import { audiences } from "@/data/site-data";
+import { getContent, getDictionary } from "@/lib/dictionary";
 
-export function AudienceSection() {
+export async function AudienceSection() {
+  const t = (await getDictionary()).audience;
+  const { audiences } = await getContent();
+
   return (
-    <Section title="Chúng tôi làm việc với ai">
+    <Section title={t.title}>
       <dl className="grid gap-x-10 sm:grid-cols-2">
         {audiences.map((item) => (
           <div key={item.title} className="border-t border-rule py-5">

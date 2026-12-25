@@ -48,6 +48,8 @@ type Payload = {
   message?: unknown;
   /** Honeypot: hidden from people, filled in by bots. */
   website?: unknown;
+  /** Language version of the site the visitor wrote from: "vi" or "en". */
+  lang?: unknown;
 };
 
 const limits = { name: 100, company: 150, reach: 120, topic: 120, message: 4000 };
@@ -87,6 +89,7 @@ export async function POST(request: Request) {
   const reach = line(body.reach, limits.reach);
   const topic = line(body.topic, limits.topic);
   const message = clean(body.message, limits.message);
+  const english = body.lang === "en";
 
   if (!name || reach.length < 6 || !topic || message.length < 10) {
     return NextResponse.json({ error: "invalid" }, { status: 400 });
@@ -106,6 +109,7 @@ export async function POST(request: Request) {
     `Công ty: ${company || "(không ghi)"}`,
     `Liên hệ lại qua: ${reach}`,
     `Mảng quan tâm: ${topic}`,
+    `Gửi từ: ${english ? "bản tiếng Anh (khách nước ngoài, nên trả lời bằng tiếng Anh)" : "bản tiếng Việt"}`,
     "",
     message,
   ].join("\n");
@@ -114,7 +118,7 @@ export async function POST(request: Request) {
     await mailer.sendMail({
       from,
       to,
-      subject: `[Website] ${topic}: ${company || name}`,
+      subject: `[Website${english ? " EN" : ""}] ${topic}: ${company || name}`,
       text,
       ...(replyTo ? { replyTo } : {}),
     });

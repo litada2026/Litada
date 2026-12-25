@@ -5,12 +5,16 @@
  * section it sits in rather than decorating it.
  */
 
+import { drawingText } from "@/dictionaries/drawings";
+import type { Locale } from "@/lib/i18n";
+
 const COBALT = "var(--color-cobalt)";
 const RULE = "var(--color-rule)";
 
 /* ---------- Packages: how long each package runs ---------- */
 
-export function PackageTimeline() {
+export function PackageTimeline({ lang }: { lang: Locale }) {
+  const tr = drawingText(lang);
   const x = (week: number) => 92 + week * 19; // weeks 0–12 → 92..320
   const rows = [
     { label: "Readiness", y: 34, min: 2, max: 4 },
@@ -20,8 +24,7 @@ export function PackageTimeline() {
   return (
     <svg viewBox="0 0 340 236" role="img" aria-labelledby="pkg-title" className="mt-10 w-full max-w-[22rem]">
       <title id="pkg-title">
-        Thời lượng các gói: Readiness Sprint 2 đến 4 tuần, PMO Setup 8 đến 12 tuần, OmniX theo
-        phạm vi, Advisory hằng tháng
+        {tr("Thời lượng các gói: Readiness Sprint 2 đến 4 tuần, PMO Setup 8 đến 12 tuần, OmniX theo phạm vi, Advisory hằng tháng")}
       </title>
 
       {[0, 4, 8, 12].map((w) => (
@@ -33,7 +36,7 @@ export function PackageTimeline() {
         </g>
       ))}
       <text x={x(12)} y={226} textAnchor="end" className="fill-muted text-[12px]">
-        tuần
+        {tr("tuần")}
       </text>
 
       {rows.map((row) => (
@@ -68,7 +71,7 @@ export function PackageTimeline() {
         strokeDasharray="5 4"
       />
       <text x={(x(0) + x(12)) / 2} y={129.5} textAnchor="middle" className="fill-cobalt text-[12px]">
-        theo phạm vi
+        {tr("theo phạm vi")}
       </text>
 
       <text x={0} y={171} className="fill-ink text-[13px] font-semibold">
@@ -90,15 +93,15 @@ const platformColumns = [
   { title: "AI Solutions", items: ["AI agent", "Knowledge AI", "Tự động hóa"] },
 ];
 
-export function SolutionsDiagram() {
+export function SolutionsDiagram({ lang }: { lang: Locale }) {
+  const tr = drawingText(lang);
   const colX = [0, 350, 700];
   const LIGHT = "#7d93ff";
 
   return (
     <svg viewBox="0 0 1000 300" role="img" aria-labelledby="sol-title" className="hidden w-full md:block">
       <title id="sol-title">
-        LITADA phụ trách tư vấn, kiến trúc và quản trị triển khai phía trên; đối tác công nghệ cung
-        cấp nền tảng cho ba nhóm giải pháp phía dưới
+        {tr("LITADA phụ trách tư vấn, kiến trúc và quản trị triển khai phía trên; đối tác công nghệ cung cấp nền tảng cho ba nhóm giải pháp phía dưới")}
       </title>
       <defs>
         <linearGradient id="sol-band" x1="0" x2="1">
@@ -112,11 +115,11 @@ export function SolutionsDiagram() {
         LITADA
       </text>
       <text x={104} y={36} className="fill-white/85 text-[17px]">
-        tư vấn, kiến trúc và quản trị triển khai
+        {tr("tư vấn, kiến trúc và quản trị triển khai")}
       </text>
 
       <text x={168} y={90} className="fill-white/55 text-[14px]">
-        Nền tảng do đối tác công nghệ cung cấp
+        {tr("Nền tảng do đối tác công nghệ cung cấp")}
       </text>
 
       {platformColumns.map((col, c) => (
@@ -140,7 +143,7 @@ export function SolutionsDiagram() {
                 strokeOpacity={0.22}
               />
               <text x={colX[c] + 14} y={179 + i * 46} className="fill-white/85 text-[15px]">
-                {item}
+                {tr(item)}
               </text>
             </g>
           ))}
@@ -159,7 +162,8 @@ const academySteps = [
   { name: "Present", gloss: "Trình bày kết quả" },
 ];
 
-export function AcademyLoop() {
+export function AcademyLoop({ lang }: { lang: Locale }) {
+  const tr = drawingText(lang);
   const cx = 170;
   const cy = 150;
   const r = 84;
@@ -180,8 +184,7 @@ export function AcademyLoop() {
   return (
     <svg viewBox="-62 0 464 300" role="img" aria-labelledby="acad-title" className="mt-10 w-full max-w-[24rem]">
       <title id="acad-title">
-        Mỗi chương trình Academy đi qua bốn bước: học kiến thức ngành, thực hành với case doanh
-        nghiệp, làm dự án thực hành và trình bày kết quả
+        {tr("Mỗi chương trình Academy đi qua bốn bước: học kiến thức ngành, thực hành với case doanh nghiệp, làm dự án thực hành và trình bày kết quả")}
       </title>
       <defs>
         <marker id="acad-arrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
@@ -217,7 +220,7 @@ export function AcademyLoop() {
               {step.name}
             </text>
             <text x={x + l.dx} y={y + l.dy + 17} textAnchor={l.anchor} className="fill-muted text-[13px]">
-              {step.gloss}
+              {tr(step.gloss)}
             </text>
           </g>
         );
@@ -228,7 +231,8 @@ export function AcademyLoop() {
 
 /* ---------- Expert network: one point of contact ---------- */
 
-export function ExpertHub({ domains }: { domains: string[] }) {
+export function ExpertHub({ domains, lang }: { domains: string[]; lang: Locale }) {
+  const tr = drawingText(lang);
   const hub = { x: 330, y: 160 };
   const chipX = 500;
   const step = 300 / domains.length;
@@ -237,7 +241,7 @@ export function ExpertHub({ domains }: { domains: string[] }) {
     <svg viewBox="0 0 700 330" role="img" aria-labelledby="hub-title" className="mt-12 hidden w-full sm:block">
       {/* <title> must receive a single string, or React fails to hydrate it */}
       <title id="hub-title">
-        {`Doanh nghiệp làm việc với một đầu mối là LITADA; LITADA điều phối chuyên gia và đối tác về ${domains.join(", ")}`}
+        {`${tr("Doanh nghiệp làm việc với một đầu mối là LITADA; LITADA điều phối chuyên gia và đối tác về")} ${domains.join(", ")}`}
       </title>
       <defs>
         <linearGradient id="hub-fill" x1="0" y1="1" x2="1" y2="0">
@@ -249,13 +253,13 @@ export function ExpertHub({ domains }: { domains: string[] }) {
       {/* client */}
       <rect x={0} y={hub.y - 30} width={150} height={60} rx={4} fill="white" stroke={COBALT} strokeWidth={1.5} />
       <text x={75} y={hub.y + 6} textAnchor="middle" className="fill-ink text-[16px] font-semibold">
-        Doanh nghiệp
+        {tr("Doanh nghiệp")}
       </text>
 
       {/* the single line of contact */}
       <line x1={150} y1={hub.y} x2={hub.x - 56} y2={hub.y} stroke={COBALT} strokeWidth={3} />
       <text x={(150 + hub.x - 56) / 2} y={hub.y - 12} textAnchor="middle" className="fill-muted text-[12px]">
-        một đầu mối
+        {tr("một đầu mối")}
       </text>
 
       {/* fan out to the experts */}

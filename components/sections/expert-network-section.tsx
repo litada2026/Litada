@@ -1,14 +1,18 @@
 import { ExpertHub } from "@/components/illustrations";
 import { Section } from "@/components/ui/section-heading";
-import { expertNetwork } from "@/data/site-data";
+import { getContent, getDictionary, getLocale } from "@/lib/dictionary";
 
-export function ExpertNetworkSection() {
+export async function ExpertNetworkSection() {
+  const lang = await getLocale();
+  const t = (await getDictionary()).expertNetwork;
+  const { expertNetwork } = await getContent();
+
   return (
-    <Section title="Một đầu mối, đúng chuyên gia cho từng phần việc">
+    <Section title={t.title}>
       <p className="max-w-[60ch] text-xl leading-relaxed text-pretty">{expertNetwork.summary}</p>
-      <ExpertHub domains={expertNetwork.domains} />
+      <ExpertHub domains={expertNetwork.domains} lang={lang} />
       <p className="mt-8 max-w-[60ch] leading-relaxed text-muted sm:sr-only">
-        <span className="font-semibold text-ink">Lĩnh vực trong mạng lưới: </span>
+        <span className="font-semibold text-ink">{t.domains} </span>
         {expertNetwork.domains.join(", ")}.
       </p>
     </Section>

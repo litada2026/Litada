@@ -4,9 +4,14 @@ import { ArrowRight } from "lucide-react";
 
 import logo from "@/app/public/logo-mark.png";
 import { Button } from "@/components/ui/button";
-import { heroLayers, heroTags } from "@/data/site-data";
+import { getContent, getDictionary, getLocale } from "@/lib/dictionary";
+import { href } from "@/lib/i18n";
 
-export function HeroSection() {
+export async function HeroSection() {
+  const lang = await getLocale();
+  const t = (await getDictionary()).hero;
+  const { heroLayers, heroTags } = await getContent();
+
   return (
     <section id="top" className="relative isolate overflow-hidden">
       {/* Background: soft brand wash, blueprint grid and two blurred glows */}
@@ -33,19 +38,17 @@ export function HeroSection() {
           </h2>
 
           <p className="mt-7 max-w-xl text-lg leading-relaxed text-muted sm:text-xl">
-            Từ chiến lược đến kết quả triển khai. LITADA đồng hành cùng doanh nghiệp về
-            chuyển đổi số, kiến trúc, AI và quản trị dự án, kết hợp đào tạo thực chiến và
-            mạng lưới chuyên gia.
+            {t.lead}
           </p>
 
           <div className="mt-9 flex flex-wrap gap-3 sm:gap-4">
             <Button asChild size="lg">
-              <Link href="/dich-vu">
-                Khám phá dịch vụ <ArrowRight aria-hidden className="h-4 w-4" />
+              <Link href={href(lang, "services")}>
+                {t.explore} <ArrowRight aria-hidden className="h-4 w-4" />
               </Link>
             </Button>
             <Button asChild size="lg" variant="outline" className="backdrop-blur">
-              <Link href="/lien-he">Liên hệ tư vấn</Link>
+              <Link href={href(lang, "contact")}>{t.contact}</Link>
             </Button>
           </div>
         </div>

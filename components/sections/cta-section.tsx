@@ -1,16 +1,22 @@
 import { ContactForm } from "@/components/sections/contact-form";
-import { contact, contactSteps } from "@/data/site-data";
+import { contact } from "@/data/site-data";
+import { getContent, getDictionary, getLocale } from "@/lib/dictionary";
 
-export function CtaSection() {
+export async function CtaSection() {
+  const lang = await getLocale();
+  const dict = await getDictionary();
+  const t = dict.ctaSection;
+  const { contactSteps, location, capabilities } = await getContent();
+
   return (
     <section id="contact" className="bg-gradient-brand text-white">
       <div className="mx-auto grid max-w-6xl gap-14 px-5 py-16 sm:px-8 sm:py-24 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
         <div>
           <h2 className="text-[2.25rem] font-semibold leading-[1.1] tracking-[-0.03em] text-balance sm:text-[3rem]">
-            Bắt đầu bằng một bài toán thật.
+            {t.title}
           </h2>
           <p className="mt-5 max-w-[46ch] text-lg leading-relaxed text-white/85">
-            Gửi cho LITADA vấn đề doanh nghiệp đang vướng. Đây là những gì xảy ra sau đó:
+            {t.text}
           </p>
 
           <ol className="mt-8 space-y-5">
@@ -27,37 +33,37 @@ export function CtaSection() {
 
           <div className="mt-10 space-y-1.5 border-t border-white/30 pt-5 text-[0.9375rem] text-white/80">
             <p>
-              Hoặc email trực tiếp{" "}
+              {t.orEmail}{" "}
               <a href={`mailto:${contact.email}`} className="font-semibold text-white underline underline-offset-4">
                 {contact.email}
               </a>
             </p>
             {contact.phone && (
               <p>
-                Điện thoại{" "}
+                {t.phone}{" "}
                 <a href={`tel:${contact.phone}`} className="font-semibold text-white underline underline-offset-4">
                   {contact.phone}
                 </a>
               </p>
             )}
-            {contact.zalo && (
+            {contact.zalo && lang === "vi" && (
               <p>
-                Zalo{" "}
+                {t.zalo}{" "}
                 <a
                   href={`https://zalo.me/${contact.zalo}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="font-semibold text-white underline underline-offset-4"
                 >
-                  nhắn tin cho LITADA
+                  {t.zaloText}
                 </a>
               </p>
             )}
-            <p>{contact.location}</p>
+            <p>{location}</p>
           </div>
         </div>
 
-        <ContactForm />
+        <ContactForm lang={lang} t={dict.contactForm} serviceNames={capabilities.map((cap) => cap.name)} />
       </div>
     </section>
   );

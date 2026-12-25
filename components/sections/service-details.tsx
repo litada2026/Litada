@@ -1,12 +1,7 @@
 import { ServiceIllustration } from "@/components/service-illustrations";
 import { Section } from "@/components/ui/section-heading";
-import {
-  capabilities,
-  capabilitySlug,
-  engagementModels,
-  serviceDetails,
-  serviceViName,
-} from "@/data/site-data";
+import { capabilitySlug } from "@/data/site-data";
+import { getContent, getDictionary, getLocale } from "@/lib/dictionary";
 
 function DetailList({ heading, items }: { heading: string; items: string[] }) {
   return (
@@ -22,14 +17,19 @@ function DetailList({ heading, items }: { heading: string; items: string[] }) {
 }
 
 /** One block per service: when you need it, what LITADA does, what you get. */
-export function ServiceDetailsSection() {
+export async function ServiceDetailsSection() {
+  const lang = await getLocale();
+  const t = (await getDictionary()).serviceDetails;
+  const { serviceDetails, capabilities } = await getContent();
+  const serviceName = (id: string) => capabilities.find((cap) => cap.title === id)?.name ?? id;
+
   return (
     <Section
       id="chi-tiet"
-      title="Chi tiết từng dịch vụ"
-      description="Dấu hiệu cho thấy doanh nghiệp cần dịch vụ, những việc LITADA làm và kết quả bàn giao."
+      title={t.title}
+      description={t.description}
       asideExtra={
-        <nav aria-label="Các dịch vụ" className="mt-8 hidden lg:block">
+        <nav aria-label={t.navLabel} className="mt-8 hidden lg:block">
           <ul className="space-y-2 border-l border-rule text-[0.9375rem]">
             {serviceDetails.map((detail) => (
               <li key={detail.title}>
@@ -37,7 +37,7 @@ export function ServiceDetailsSection() {
                   href={`#${capabilitySlug(detail.title)}`}
                   className="-ml-px block border-l-2 border-transparent pl-4 text-muted hover:border-cobalt hover:text-cobalt"
                 >
-                  {serviceViName(detail.title)}
+                  {serviceName(detail.title)}
                 </a>
               </li>
             ))}
@@ -56,16 +56,18 @@ export function ServiceDetailsSection() {
             >
               <div className="grid items-center gap-6 md:grid-cols-[minmax(0,1fr)_20rem] md:gap-8">
                 <div>
-                  <h3 className="text-2xl font-semibold tracking-[-0.015em]">{serviceViName(detail.title)}</h3>
-                  <p className="mt-1 text-sm font-medium text-cobalt/80">{detail.title}</p>
+                  <h3 className="text-2xl font-semibold tracking-[-0.015em]">{serviceName(detail.title)}</h3>
+                  {serviceName(detail.title) !== detail.title && (
+                    <p className="mt-1 text-sm font-medium text-cobalt/80">{detail.title}</p>
+                  )}
                   {cap && <p className="mt-2 max-w-[60ch] leading-relaxed text-muted">{cap.description}</p>}
                 </div>
-                <ServiceIllustration service={detail.title} className="max-w-[24rem]" />
+                <ServiceIllustration service={detail.title} lang={lang} className="max-w-[24rem]" />
               </div>
               <div className="mt-8 grid gap-8 md:grid-cols-3 md:gap-6">
-                <DetailList heading="Khi nào bạn cần" items={detail.signs} />
-                <DetailList heading="LITADA làm gì" items={detail.activities} />
-                <DetailList heading="Bạn nhận được" items={detail.outputs} />
+                <DetailList heading={t.signs} items={detail.signs} />
+                <DetailList heading={t.activities} items={detail.activities} />
+                <DetailList heading={t.outputs} items={detail.outputs} />
               </div>
             </article>
           );
@@ -75,11 +77,14 @@ export function ServiceDetailsSection() {
   );
 }
 
-export function EngagementModelsSection() {
+export async function EngagementModelsSection() {
+  const t = (await getDictionary()).engagement;
+  const { engagementModels } = await getContent();
+
   return (
     <Section
-      title="Hình thức hợp tác"
-      description="Chọn cách làm việc phù hợp với giai đoạn và nguồn lực của doanh nghiệp. Có thể bắt đầu nhỏ rồi mở rộng."
+      title={t.title}
+      description={t.description}
     >
       <dl className="grid gap-x-10 sm:grid-cols-2">
         {engagementModels.map((model) => (

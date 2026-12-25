@@ -3,15 +3,19 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Captions, Check, Pause, Play, RotateCcw, Volume2, VolumeX, X } from "lucide-react";
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 
 import logo from "@/app/public/logo-mark.png";
 import { ServiceIllustration } from "@/components/service-illustrations";
 import { Button } from "@/components/ui/button";
 import { Section } from "@/components/ui/section-heading";
-import audioManifest from "@/data/intro-video-audio.json";
+import audioManifestVi from "@/data/intro-video-audio.json";
+import audioManifestEn from "@/data/intro-video-audio-en.json";
 import { estimateSceneMs, introScenes } from "@/data/intro-video";
-import { architectureLayers, capabilities, expertNetwork, workSteps } from "@/data/site-data";
+import type { Content } from "@/data/content/types";
+import { architectureLayers, workStepIcons } from "@/data/site-data";
+import type { Dictionary } from "@/dictionaries/vi";
+import { fill, href, type Locale } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 /*
@@ -25,16 +29,62 @@ const SCENE_GAP_MS = 900;
 const MUSIC_VOLUME_WITH_VOICE = 0.16;
 const MUSIC_VOLUME_ALONE = 0.35;
 
-const voiceDurations = audioManifest.durationsMs as number[] | null;
-const hasVoice = Array.isArray(voiceDurations) && voiceDurations.length === introScenes.length;
+type Manifest = { voice: string | null; durationsMs: number[] | null };
+
+type Timeline = {
+  hasVoice: boolean;
+  voice: string | null;
+  /** Folder of this language's voice clips. */
+  dir: string;
+  durations: number[];
+  sceneMs: number[];
+  starts: number[];
+  total: number;
+};
+
+/**
+ * Timing of the video in one language. With a recorded voice, each scene lasts
+ * as long as its clip plus a pause; without one, it falls back to the
+ * Vietnamese timings (the captions were written to fit them).
+ */
+function buildTimeline(manifest: Manifest, dir: string, fallback?: Timeline): Timeline {
+  const durations = manifest.durationsMs;
+  const hasVoice = Array.isArray(durations) && durations.length === introScenes.length;
+  if (!hasVoice && fallback) return { ...fallback, hasVoice: false, voice: null, dir };
+  const sceneMs = introScenes.map((scene, i) => (hasVoice ? durations![i] + SCENE_GAP_MS : estimateSceneMs(scene)));
+  const starts = sceneMs.map((_, i) => sceneMs.slice(0, i).reduce((a, b) => a + b, 0));
+  return {
+    hasVoice,
+    voice: hasVoice ? manifest.voice : null,
+    dir,
+    durations: durations ?? [],
+    sceneMs,
+    starts,
+    total: starts[starts.length - 1] + sceneMs[sceneMs.length - 1],
+  };
+}
+
+const viTimeline = buildTimeline(audioManifestVi as Manifest, "/video/intro");
+/** Each language plays only its own voice: Vietnamese on /, English on /en. */
+const timelines: Record<Locale, Timeline> = {
+  vi: viTimeline,
+  en: buildTimeline(audioManifestEn as Manifest, "/video/intro/en", viTimeline),
+};
 
 /** Credit for the synthetic voice, required by its licence (Piper) or given for transparency. */
-const voiceCredit = ((voice: string | null) => {
-  if (!hasVoice || !voice) return null;
-  if (voice.startsWith("vieneu:")) return `Giọng đọc AI "${voice.slice(7)}" tạo bằng VieNeu-TTS (giấy phép Apache 2.0).`;
-  if (voice.startsWith("piper:")) return "Giọng đọc tạo bằng Piper, mô hình huấn luyện trên bộ dữ liệu VAIS-1000 (giấy phép CC BY 4.0).";
+function voiceCredit(t: Dictionary["video"], voice: string | null) {
+  if (!voice) return null;
+  if (voice.startsWith("vieneu:")) return fill(t.creditVieneu, { voice: voice.slice(7) });
+  if (voice.startsWith("piper:")) return t.creditPiper;
+  if (voice.startsWith("kokoro:")) return fill(t.creditKokoro, { voice: voice.slice(7) });
   return null;
-})(audioManifest.voice as string | null);
+}
+
+/** What the scenes show, in the page language. */
+export type VideoContent = Pick<Content, "heroLayers" | "layerNames" | "capabilities" | "workSteps" | "expertNetwork">;
+
+const VideoContext = createContext<{ lang: Locale; t: Dictionary["video"]; content: VideoContent } | null>(null);
+const useVideo = () => useContext(VideoContext)!;
 
 const delay = (i: number, base = 0.15): CSSProperties => ({ animationDelay: `${base + i * 0.15}s` });
 
@@ -55,16 +105,13 @@ function SceneTitle({ children, className }: { children: ReactNode; className?: 
 /* ---------------------------------------------------------------- scenes */
 
 function ProblemScene() {
-  const problems = [
-    { text: "Hệ thống rời rạc", pos: "sm:left-[8%] sm:top-[36%]" },
-    { text: "Dự án kéo dài", pos: "sm:right-[10%] sm:top-[32%]" },
-    { text: "Nhập một dữ liệu ở nhiều nơi", pos: "sm:left-[12%] sm:top-[52%]" },
-    { text: "Số liệu giữa các phòng ban không khớp", pos: "sm:right-[6%] sm:top-[48%]" },
-  ];
+  const t = useVideo().t.scenes.problem;
+  const positions = ["sm:left-[8%] sm:top-[36%]", "sm:right-[10%] sm:top-[32%]", "sm:left-[12%] sm:top-[52%]", "sm:right-[6%] sm:top-[48%]"];
+  const problems = t.items.map((item, i) => ({ text: item, pos: positions[i] }));
   const systems = ["CRM", "ERP", "Excel"];
   return (
     <div className="absolute inset-0 flex flex-col justify-center px-[7%] pb-[16%] text-center sm:block sm:pb-0 sm:pt-[9%]">
-      <SceneTitle>Đầu tư công nghệ, nhưng chưa thấy kết quả</SceneTitle>
+      <SceneTitle>{t.title}</SceneTitle>
       <div className="mt-[6cqw] flex flex-col items-center gap-[2.5cqw] sm:contents">
         {problems.map((p, i) => (
           <span
@@ -101,41 +148,40 @@ function ProblemScene() {
 }
 
 function CauseScene() {
-  const wrong = ["Chọn phần mềm", "Triển khai", "Mới thấy vấn đề"];
-  const right = ["Làm rõ bài toán", "Thiết kế kiến trúc", "Chọn công nghệ", "Ra kết quả"];
+  const { title, wrongLabel, wrong, rightLabel, right } = useVideo().t.scenes.cause;
   return (
     <div className="absolute inset-0 flex flex-col justify-center px-[8%] pb-[16%] sm:pb-[8%]">
-      <SceneTitle className="text-center">Vấn đề nằm ở thứ tự</SceneTitle>
+      <SceneTitle className="text-center">{title}</SceneTitle>
       <div className="mt-[4cqw] grid gap-[4cqw] sm:grid-cols-2">
         <div>
           <p style={{ ...delay(0, 0.3), fontSize: text(1.6, 10) }} className="v-in mb-[1.5cqw] text-white/60">
-            Công nghệ trước
+            {wrongLabel}
           </p>
           <ol className="space-y-[1cqw]">
-            {wrong.map((t, i) => (
+            {wrong.map((item, i) => (
               <li
-                key={t}
+                key={item}
                 style={{ ...delay(i, 0.6 + i * 0.4), fontSize: text(1.8, 10), padding: `${u(1)} ${u(1.8)}` }}
                 className="v-in rounded-[0.8cqw] border border-white/20 font-semibold text-white/60"
               >
-                {t}
+                {item}
               </li>
             ))}
           </ol>
         </div>
         <div>
           <p style={{ ...delay(0, 2.4), fontSize: text(1.6, 10) }} className="v-in mb-[1.5cqw] font-semibold text-[#b9c2ff]">
-            Bài toán trước
+            {rightLabel}
           </p>
           <ol className="space-y-[1cqw]">
-            {right.map((t, i) => (
+            {right.map((item, i) => (
               <li
-                key={t}
+                key={item}
                 style={{ ...delay(i, 2.7 + i * 0.45), fontSize: text(1.8, 10), padding: `${u(1)} ${u(1.8)}` }}
                 className="v-in flex items-center gap-[1cqw] rounded-[0.8cqw] bg-white font-semibold text-ink"
               >
                 <Check aria-hidden className="shrink-0 text-[#3346f0]" style={{ width: u(2), height: u(2) }} />
-                {t}
+                {item}
               </li>
             ))}
           </ol>
@@ -146,16 +192,13 @@ function CauseScene() {
 }
 
 function WhoScene() {
-  const words = [
-    { word: "Strategy.", gloss: "Chọn đúng bài toán" },
-    { word: "Architecture.", gloss: "Thiết kế đúng cấu trúc" },
-    { word: "Execution.", gloss: "Đưa vào thực tế" },
-  ];
+  const { t, content } = useVideo();
+  const words = content.heroLayers.map((layer) => ({ word: `${layer.title}.`, gloss: layer.desc }));
   return (
     <div className="absolute inset-0 flex flex-col justify-center gap-[2.2cqw] px-[9%] pb-[16%] sm:pb-[6%]">
       <p style={{ ...delay(0, 0.1), fontSize: text(1.7, 10) }} className="v-in flex items-center gap-[1.2cqw] text-white/70">
         <Image src={logo} alt="" aria-hidden style={{ width: u(3.2), height: u(3.2) }} />
-        LITADA Consulting, tư vấn chuyển đổi số tại TP. Hồ Chí Minh
+        {t.scenes.who.intro}
       </p>
       {words.map((w, i) => (
         <div
@@ -181,12 +224,13 @@ function WhoScene() {
 }
 
 function ArchitectureScene() {
+  const { t, content } = useVideo();
   return (
     <div className="absolute inset-0 grid grid-cols-1 content-center items-center gap-[5%] px-[8%] pb-[16%] sm:grid-cols-[1fr_1.15fr] sm:content-normal sm:pb-[4%]">
       <div>
-        <SceneTitle>Nhìn toàn cảnh trước khi đề xuất</SceneTitle>
+        <SceneTitle>{t.scenes.architecture.title}</SceneTitle>
         <p style={{ ...delay(1), fontSize: text(1.9, 10) }} className="v-in mt-[2cqw] hidden leading-relaxed text-white/70 sm:block">
-          Sáu tầng kiến trúc, từ mô hình kinh doanh xuống đến hạ tầng, để không còn giải pháp chắp vá.
+          {t.scenes.architecture.text}
         </p>
       </div>
       <div className="space-y-[1.1cqw]">
@@ -197,11 +241,13 @@ function ArchitectureScene() {
             className="v-grow flex items-baseline justify-between rounded-[0.8cqw]"
           >
             <span style={{ fontSize: text(1.9, 10) }} className="font-semibold">
-              {layer.gloss}
+              {content.layerNames[layer.id]}
             </span>
-            <span style={{ fontSize: text(1.5, 8) }} className="text-white/75">
-              {layer.name}
-            </span>
+            {content.layerNames[layer.id] !== layer.name && (
+              <span style={{ fontSize: text(1.5, 8) }} className="text-white/75">
+                {layer.name}
+              </span>
+            )}
           </div>
         ))}
       </div>
@@ -210,19 +256,20 @@ function ArchitectureScene() {
 }
 
 function ServicesScene() {
+  const { lang, t, content } = useVideo();
   return (
     <div className="absolute inset-0 px-[6%] pt-[8%] sm:pt-[4%]">
-      <SceneTitle className="text-center">Sáu mảng tư vấn</SceneTitle>
+      <SceneTitle className="text-center">{t.scenes.services.title}</SceneTitle>
       <ul className="mt-[3cqw] grid grid-cols-2 gap-[1.6cqw] sm:mt-[6cqw] sm:grid-cols-6">
-        {capabilities.map((cap, i) => (
+        {content.capabilities.map((cap, i) => (
           <li
             key={cap.title}
             style={{ ...delay(0, 1.2 + i * 0.9), padding: u(1.2) }}
             className="v-pop rounded-[1.2cqw] border border-white/15 bg-white/[0.07]"
           >
-            <ServiceIllustration service={cap.title} className="hidden rounded-[0.8cqw] sm:block" />
+            <ServiceIllustration service={cap.title} lang={lang} className="hidden rounded-[0.8cqw] sm:block" />
             <span style={{ fontSize: text(1.5, 10) }} className="block font-semibold leading-snug sm:mt-[1cqw]">
-              {cap.vi}
+              {cap.name}
             </span>
           </li>
         ))}
@@ -232,16 +279,17 @@ function ServicesScene() {
 }
 
 function VendorScene() {
-  const criteria = ["Đáp ứng nghiệp vụ", "Chi phí sở hữu", "Năng lực triển khai", "Mức độ rủi ro thấp"];
+  const t = useVideo().t.scenes.vendor;
+  const criteria = t.criteria;
   // Bar lengths only illustrate a side-by-side comparison; they are not data about real vendors.
   const vendors = [
-    { name: "Phương án A", bars: [0.55, 0.8, 0.5, 0.45] },
-    { name: "Phương án B", bars: [0.85, 0.7, 0.8, 0.8], best: true },
-    { name: "Phương án C", bars: [0.7, 0.45, 0.6, 0.55] },
+    { name: t.options[0], bars: [0.55, 0.8, 0.5, 0.45] },
+    { name: t.options[1], bars: [0.85, 0.7, 0.8, 0.8], best: true },
+    { name: t.options[2], bars: [0.7, 0.45, 0.6, 0.55] },
   ];
   return (
     <div className="absolute inset-0 flex flex-col justify-center px-[7%] pb-[16%] sm:pb-[8%]">
-      <SceneTitle className="text-center">Chọn nhà cung cấp, đứng về phía doanh nghiệp</SceneTitle>
+      <SceneTitle className="text-center">{t.title}</SceneTitle>
       <div className="mt-[4.5cqw] grid grid-cols-3 gap-[2cqw]">
         {vendors.map((v, vi) => (
           <div
@@ -257,7 +305,7 @@ function VendorScene() {
                 style={{ ...delay(0, 6), fontSize: text(1.3, 8), padding: `${u(0.4)} ${u(1.2)}` }}
                 className={cn("v-pop absolute -top-[1.6cqw] left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full font-semibold text-white", gradientBar)}
               >
-                Phù hợp nhất
+                {t.best}
               </span>
             )}
             <p style={{ fontSize: text(1.7, 10) }} className="font-bold">
@@ -286,9 +334,11 @@ function VendorScene() {
 }
 
 function TeamScene() {
+  const { t, content } = useVideo();
+  const workSteps = content.workSteps.map((step, i) => ({ ...step, icon: workStepIcons[i] }));
   return (
     <div className="absolute inset-0 flex flex-col justify-center px-[6%] pb-[16%] text-center sm:pb-[8%]">
-      <SceneTitle>Một đầu mối, đúng chuyên gia cho từng phần việc</SceneTitle>
+      <SceneTitle>{t.scenes.team.title}</SceneTitle>
       <div className="relative mx-auto mt-[4.5cqw] w-full max-w-[88%]">
         <span
           aria-hidden
@@ -312,7 +362,7 @@ function TeamScene() {
         </ol>
       </div>
       <ul className="mx-auto mt-[4cqw] hidden max-w-[80%] flex-wrap justify-center gap-[1cqw] sm:flex">
-        {expertNetwork.domains.map((d, i) => (
+        {content.expertNetwork.domains.map((d, i) => (
           <li
             key={d}
             style={{ ...delay(0, 6.5 + i * 0.3), fontSize: u(1.4), padding: `${u(0.6)} ${u(1.6)}` }}
@@ -327,18 +377,19 @@ function TeamScene() {
 }
 
 function StartScene() {
-  const outputs = ["Đánh giá hiện trạng", "Các điểm nghẽn lớn nhất", "Use case AI nên ưu tiên", "Roadmap chuyển đổi"];
+  const t = useVideo().t.scenes.start;
+  const outputs = t.outputs;
   return (
     <div className="absolute inset-0 grid grid-cols-1 content-center items-center gap-[5%] px-[8%] pb-[16%] sm:grid-cols-[1fr_1.1fr] sm:content-normal sm:pb-[4%]">
       <div>
-        <SceneTitle>Bắt đầu nhỏ, thấy rõ ngay</SceneTitle>
+        <SceneTitle>{t.title}</SceneTitle>
         <p style={{ ...delay(1), fontSize: text(1.9, 10) }} className="v-in mt-[2cqw] hidden leading-relaxed text-white/70 sm:block">
-          Không cần khởi động bằng một dự án lớn.
+          {t.text}
         </p>
       </div>
       <div style={{ ...delay(0, 2.4), padding: u(2.6) }} className="v-pop rounded-[1.6cqw] bg-white text-ink shadow-2xl">
         <p style={{ fontSize: text(1.5, 9) }} className="font-semibold text-[#3346f0]">
-          2 đến 4 tuần
+          {t.duration}
         </p>
         <p style={{ fontSize: text(2.2, 12) }} className="mt-[0.6cqw] font-bold leading-tight">
           Digital &amp; AI Readiness Sprint
@@ -362,6 +413,7 @@ function StartScene() {
 }
 
 function ContactScene() {
+  const { lang, t } = useVideo();
   return (
     <div className="absolute inset-0 flex flex-col items-center justify-center px-[8%] pb-[16%] text-center sm:pb-[8%]">
       <Image
@@ -372,14 +424,14 @@ function ContactScene() {
         className="v-pop drop-shadow-[0_10px_30px_rgb(164_47_230/0.5)]"
       />
       <p style={{ ...delay(0, 3.5), fontSize: u(5) }} className="v-in mt-[3cqw] font-bold leading-tight tracking-[-0.03em]">
-        Bắt đầu bằng một bài toán thật.
+        {t.scenes.contact.title}
       </p>
       <Link
-        href="/lien-he"
+        href={href(lang, "contact")}
         style={{ ...delay(0, 4.5), fontSize: text(1.8, 12), padding: `${u(1.2)} ${u(3)}` }}
         className="v-pop mt-[3cqw] rounded-full bg-white font-semibold text-ink shadow-xl hover:bg-wash"
       >
-        Gửi bài toán cho LITADA
+        {t.scenes.contact.cta}
       </Link>
     </div>
   );
@@ -404,13 +456,12 @@ const clock = (ms: number) => {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 };
 
-const sceneMs = introScenes.map((scene, i) =>
-  hasVoice ? voiceDurations![i] + SCENE_GAP_MS : estimateSceneMs(scene),
-);
-const starts = sceneMs.map((_, i) => sceneMs.slice(0, i).reduce((a, b) => a + b, 0));
-const TOTAL_MS = starts[starts.length - 1] + sceneMs[sceneMs.length - 1];
 
-export function IntroVideo() {
+export function IntroVideo({ lang, t, content }: { lang: Locale; t: Dictionary["video"]; content: VideoContent }) {
+  // The recorded voiceover is Vietnamese: other languages get music and captions only.
+  const { hasVoice: voiceOn, voice: voiceName, dir, durations: voiceDurations, sceneMs, starts, total: TOTAL_MS } =
+    timelines[lang];
+  const credit = voiceOn ? voiceCredit(t, voiceName) : null;
   const [started, setStarted] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [elapsed, setElapsed] = useState(0);
@@ -433,8 +484,9 @@ export function IntroVideo() {
   const sceneIndex = useMemo(() => {
     const i = starts.findIndex((s, k) => elapsed < s + sceneMs[k]);
     return i === -1 ? introScenes.length - 1 : i;
-  }, [elapsed]);
+  }, [elapsed, starts, sceneMs]);
   const scene = introScenes[sceneIndex];
+  const caption = t.captions[sceneIndex] ?? { label: scene.label, narration: scene.narration };
   const SceneView = sceneViews[scene.id];
 
   // Clock
@@ -456,26 +508,26 @@ export function IntroVideo() {
   // Voiceover: play the current scene's clip from the right offset
   useEffect(() => {
     const voice = voiceRef.current;
-    if (!voice || !hasVoice) return;
+    if (!voice || !voiceOn) return;
     if (!playing) {
       voice.pause();
       return;
     }
-    const src = `/video/intro/scene-${introScenes[sceneIndex].id}.mp3`;
+    const src = `${dir}/scene-${introScenes[sceneIndex].id}.mp3`;
     if (!voice.src.endsWith(src)) voice.src = src;
     const offsetMs = elapsedRef.current - starts[sceneIndex];
-    if (offsetMs < voiceDurations![sceneIndex]) {
+    if (offsetMs < voiceDurations[sceneIndex]) {
       voice.currentTime = Math.max(0, offsetMs / 1000);
       voice.play().catch(() => {});
     }
-  }, [playing, sceneIndex]);
+  }, [playing, sceneIndex, voiceOn]);
 
   // Music: under the voice while playing, faded out at the end
   useEffect(() => {
     const music = musicRef.current;
     if (!music) return;
     if (playing) {
-      music.volume = hasVoice ? MUSIC_VOLUME_WITH_VOICE : MUSIC_VOLUME_ALONE;
+      music.volume = voiceOn ? MUSIC_VOLUME_WITH_VOICE : MUSIC_VOLUME_ALONE;
       music.play().catch(() => {});
       return;
     }
@@ -491,7 +543,7 @@ export function IntroVideo() {
       }
     }, 100);
     return () => window.clearInterval(fade);
-  }, [playing, ended]);
+  }, [playing, ended, voiceOn]);
 
   useEffect(() => {
     if (voiceRef.current) voiceRef.current.muted = muted;
@@ -543,12 +595,12 @@ export function IntroVideo() {
     const voice = voiceRef.current;
     const music = musicRef.current;
     if (!next && playing) {
-      if (voice && hasVoice) {
+      if (voice && voiceOn) {
         voice.muted = false;
-        const src = `/video/intro/scene-${introScenes[sceneIndex].id}.mp3`;
+        const src = `${dir}/scene-${introScenes[sceneIndex].id}.mp3`;
         if (!voice.src.endsWith(src)) voice.src = src;
         const offsetMs = elapsedRef.current - starts[sceneIndex];
-        if (offsetMs < voiceDurations![sceneIndex]) {
+        if (offsetMs < voiceDurations[sceneIndex]) {
           voice.currentTime = Math.max(0, offsetMs / 1000);
           voice.play().catch(() => {});
         }
@@ -566,170 +618,171 @@ export function IntroVideo() {
   };
 
   return (
-    <Section
-      layout="stack"
-      headingLevel={1}
-      title={
-        <>
-          Chọn đúng công nghệ, triển khai đúng cách,{" "}
-          <span className="text-gradient-brand">không lãng phí ngân sách.</span>
-        </>
-      }
-      description={`LITADA tư vấn chuyển đổi số, kiến trúc hệ thống, quản lý dự án và ứng dụng AI cho doanh nghiệp tại Việt Nam. Xem video ${clock(TOTAL_MS).replace(":", " phút ")} giây để hiểu cách chúng tôi làm việc.`}
-    >
-      <div className="-mt-6 mb-8 flex flex-wrap gap-3">
-        <Button asChild size="lg">
-          <Link href="/lien-he">Gửi bài toán cho LITADA</Link>
-        </Button>
-        <Button asChild size="lg" variant="outline">
-          <Link href="#van-de">Doanh nghiệp bạn đang gặp vấn đề gì?</Link>
-        </Button>
-      </div>
-      <figure>
-        <div
-          ref={frameRef}
-          role="region"
-          aria-label="Video giới thiệu LITADA"
-          className="@container relative aspect-[4/5] overflow-hidden rounded-3xl bg-ink text-white shadow-2xl shadow-cobalt/20 [--u:1.8cqw] sm:aspect-video sm:[--u:1cqw]"
-        >
-          <audio ref={voiceRef} preload="none" />
-          <audio ref={musicRef} src="/video/intro/music.mp3" loop preload="none" />
+    <VideoContext.Provider value={{ lang, t, content }}>
+      <Section
+        layout="stack"
+        headingLevel={1}
+        title={
+          <>
+            {t.titleStart} <span className="text-gradient-brand">{t.titleAccent}</span>
+          </>
+        }
+        description={fill(t.description, {
+          length: fill(t.lengthFormat, { m: Math.floor(TOTAL_MS / 60000), s: Math.floor(TOTAL_MS / 1000) % 60 }),
+        })}
+      >
+        <div className="-mt-6 mb-8 flex flex-wrap gap-3">
+          <Button asChild size="lg">
+            <Link href={href(lang, "contact")}>{t.ctaPrimary}</Link>
+          </Button>
+          <Button asChild size="lg" variant="outline">
+            <Link href="#van-de">{t.ctaSecondary}</Link>
+          </Button>
+        </div>
+        <figure>
+          <div
+            ref={frameRef}
+            role="region"
+            aria-label={t.regionLabel}
+            className="@container relative aspect-[4/5] overflow-hidden rounded-3xl bg-ink text-white shadow-2xl shadow-cobalt/20 [--u:1.8cqw] sm:aspect-video sm:[--u:1cqw]"
+          >
+            <audio ref={voiceRef} preload="none" />
+            <audio ref={musicRef} src="/video/intro/music.mp3" loop preload="none" />
 
-          {/* Backdrop shared by every scene */}
-          <div aria-hidden className="absolute inset-0">
-            <div className="absolute -left-[10%] -top-[30%] h-[80%] w-[55%] rounded-full bg-cobalt/40 blur-3xl" />
-            <div className="absolute -bottom-[30%] -right-[10%] h-[80%] w-[55%] rounded-full bg-magenta/35 blur-3xl" />
-            <div
-              className="absolute inset-0 bg-[linear-gradient(to_right,rgb(255_255_255/0.05)_1px,transparent_1px),linear-gradient(to_bottom,rgb(255_255_255/0.05)_1px,transparent_1px)]"
-              style={{ backgroundSize: `${u(6)} ${u(6)}` }}
-            />
-          </div>
-
-          {started ? (
-            <div key={sceneIndex} className={cn("absolute inset-0", !playing && "v-paused")}>
-              <SceneView />
+            {/* Backdrop shared by every scene */}
+            <div aria-hidden className="absolute inset-0">
+              <div className="absolute -left-[10%] -top-[30%] h-[80%] w-[55%] rounded-full bg-cobalt/40 blur-3xl" />
+              <div className="absolute -bottom-[30%] -right-[10%] h-[80%] w-[55%] rounded-full bg-magenta/35 blur-3xl" />
+              <div
+                className="absolute inset-0 bg-[linear-gradient(to_right,rgb(255_255_255/0.05)_1px,transparent_1px),linear-gradient(to_bottom,rgb(255_255_255/0.05)_1px,transparent_1px)]"
+                style={{ backgroundSize: `${u(6)} ${u(6)}` }}
+              />
             </div>
-          ) : (
-            <button
-              type="button"
-              onClick={play}
-              className="group absolute inset-0 flex flex-col items-center justify-center gap-[2.5cqw] px-[8%] text-center"
-            >
-              <Image src={logo} alt="" aria-hidden style={{ width: u(9), height: u(9) }} />
-              <span style={{ fontSize: u(4.4) }} className="font-bold leading-tight tracking-[-0.02em]">
-                Strategy. Architecture. Execution.
-              </span>
-              <span
-                style={{ fontSize: text(1.9, 13), padding: `${u(1.3)} ${u(2.6)}` }}
-                className="flex items-center gap-[1.2cqw] rounded-full bg-white font-semibold text-ink shadow-xl transition-transform group-hover:scale-105"
-              >
-                <Play aria-hidden className="fill-current" style={{ width: u(2.2), height: u(2.2) }} />
-                Xem video ({clock(TOTAL_MS)})
-              </span>
-              <span style={{ fontSize: text(1.5, 11) }} className="flex items-center gap-[0.8cqw] text-white/70">
-                <Volume2 aria-hidden style={{ width: u(1.8), height: u(1.8) }} />
-                {hasVoice ? "Có thuyết minh, nên bật âm thanh" : "Có nhạc nền và phụ đề"}
-              </span>
-            </button>
-          )}
 
-          {started && muted && (
-            <button
-              type="button"
-              onClick={toggleMuted}
-              className="absolute right-3 top-3 z-10 flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-semibold text-ink shadow-xl transition-transform hover:scale-105 focus-visible:outline-white sm:right-5 sm:top-5"
-            >
-              <VolumeX aria-hidden className="h-4 w-4" />
-              Bật âm thanh
-            </button>
-          )}
-
-          {/* Subtitles */}
-          {started && subtitles && (
-            <p
-              aria-live="polite"
-              style={{ fontSize: text(1.55, 11) }}
-              className="absolute inset-x-[6%] bottom-[12%] hidden text-center leading-snug sm:block"
-            >
-              <span className="box-decoration-clone rounded bg-black/55 px-2 py-0.5">{scene.narration}</span>
-            </p>
-          )}
-
-          {started && (
-            <div className="absolute inset-x-0 bottom-0 flex items-center gap-2 bg-linear-to-t from-black/60 to-transparent px-3 pb-2.5 pt-8 sm:gap-3 sm:px-6 sm:pb-4">
+            {started ? (
+              <div key={sceneIndex} className={cn("absolute inset-0", !playing && "v-paused")}>
+                <SceneView />
+              </div>
+            ) : (
               <button
                 type="button"
-                onClick={() => (playing ? pause() : play())}
-                aria-label={playing ? "Tạm dừng" : ended ? "Xem lại" : "Phát"}
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/15 hover:bg-white/25 focus-visible:outline-white"
+                onClick={play}
+                className="group absolute inset-0 flex flex-col items-center justify-center gap-[2.5cqw] px-[8%] text-center"
               >
-                {playing ? (
-                  <Pause aria-hidden className="h-4 w-4 fill-current" />
-                ) : ended ? (
-                  <RotateCcw aria-hidden className="h-4 w-4" />
-                ) : (
-                  <Play aria-hidden className="h-4 w-4 fill-current" />
-                )}
+                <Image src={logo} alt="" aria-hidden style={{ width: u(9), height: u(9) }} />
+                <span style={{ fontSize: u(4.4) }} className="font-bold leading-tight tracking-[-0.02em]">
+                  Strategy. Architecture. Execution.
+                </span>
+                <span
+                  style={{ fontSize: text(1.9, 13), padding: `${u(1.3)} ${u(2.6)}` }}
+                  className="flex items-center gap-[1.2cqw] rounded-full bg-white font-semibold text-ink shadow-xl transition-transform group-hover:scale-105"
+                >
+                  <Play aria-hidden className="fill-current" style={{ width: u(2.2), height: u(2.2) }} />
+                  {t.watch} ({clock(TOTAL_MS)})
+                </span>
+                <span style={{ fontSize: text(1.5, 11) }} className="flex items-center gap-[0.8cqw] text-white/70">
+                  <Volume2 aria-hidden style={{ width: u(1.8), height: u(1.8) }} />
+                  {voiceOn ? t.withVoice : t.withoutVoice}
+                </span>
               </button>
-              <ol className="flex flex-1 gap-1" aria-label="Các cảnh">
-                {introScenes.map((s, i) => {
-                  const fill = Math.min(Math.max((elapsed - starts[i]) / sceneMs[i], 0), 1);
-                  return (
-                    <li key={s.id} style={{ flexGrow: sceneMs[i] }} className="basis-0">
-                      <button
-                        type="button"
-                        onClick={() => jumpTo(i)}
-                        aria-label={`Đến cảnh ${i + 1}: ${s.label}`}
-                        aria-current={i === sceneIndex ? "step" : undefined}
-                        className="group/seg block w-full py-2 focus-visible:outline-white"
-                      >
-                        <span className="block h-1 overflow-hidden rounded-full bg-white/25 group-hover/seg:h-1.5">
-                          <span className="block h-full rounded-full bg-white" style={{ width: `${fill * 100}%` }} />
-                        </span>
-                      </button>
-                    </li>
-                  );
-                })}
-              </ol>
-              <span className="hidden shrink-0 text-xs tabular-nums text-white/80 sm:inline">
-                {clock(Math.min(elapsed, TOTAL_MS))} / {clock(TOTAL_MS)}
-              </span>
-              <button
-                type="button"
-                onClick={() => setSubtitles((v) => !v)}
-                aria-label={subtitles ? "Tắt phụ đề" : "Bật phụ đề"}
-                aria-pressed={subtitles}
-                className={cn(
-                  "flex h-9 w-9 shrink-0 items-center justify-center rounded-full hover:bg-white/25 focus-visible:outline-white",
-                  subtitles ? "bg-white/25" : "bg-white/10 text-white/60",
-                )}
-              >
-                <Captions aria-hidden className="h-4 w-4" />
-              </button>
+            )}
+
+            {started && muted && (
               <button
                 type="button"
                 onClick={toggleMuted}
-                aria-label={muted ? "Bật âm thanh" : "Tắt âm thanh"}
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/15 hover:bg-white/25 focus-visible:outline-white"
+                className="absolute right-3 top-3 z-10 flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-semibold text-ink shadow-xl transition-transform hover:scale-105 focus-visible:outline-white sm:right-5 sm:top-5"
               >
-                {muted ? <VolumeX aria-hidden className="h-4 w-4" /> : <Volume2 aria-hidden className="h-4 w-4" />}
+                <VolumeX aria-hidden className="h-4 w-4" />
+                {t.unmute}
               </button>
-            </div>
+            )}
+
+            {/* Subtitles */}
+            {started && subtitles && (
+              <p
+                aria-live="polite"
+                style={{ fontSize: text(1.55, 11) }}
+                className="absolute inset-x-[6%] bottom-[12%] hidden text-center leading-snug sm:block"
+              >
+                <span className="box-decoration-clone rounded bg-black/55 px-2 py-0.5">{caption.narration}</span>
+              </p>
+            )}
+
+            {started && (
+              <div className="absolute inset-x-0 bottom-0 flex items-center gap-2 bg-linear-to-t from-black/60 to-transparent px-3 pb-2.5 pt-8 sm:gap-3 sm:px-6 sm:pb-4">
+                <button
+                  type="button"
+                  onClick={() => (playing ? pause() : play())}
+                  aria-label={playing ? t.pause : ended ? t.replay : t.play}
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/15 hover:bg-white/25 focus-visible:outline-white"
+                >
+                  {playing ? (
+                    <Pause aria-hidden className="h-4 w-4 fill-current" />
+                  ) : ended ? (
+                    <RotateCcw aria-hidden className="h-4 w-4" />
+                  ) : (
+                    <Play aria-hidden className="h-4 w-4 fill-current" />
+                  )}
+                </button>
+                <ol className="flex flex-1 gap-1" aria-label={t.scenesLabel}>
+                  {introScenes.map((s, i) => {
+                    const progress = Math.min(Math.max((elapsed - starts[i]) / sceneMs[i], 0), 1);
+                    return (
+                      <li key={s.id} style={{ flexGrow: sceneMs[i] }} className="basis-0">
+                        <button
+                          type="button"
+                          onClick={() => jumpTo(i)}
+                          aria-label={fill(t.goToScene, { n: i + 1, label: t.captions[i]?.label ?? s.label })}
+                          aria-current={i === sceneIndex ? "step" : undefined}
+                          className="group/seg block w-full py-2 focus-visible:outline-white"
+                        >
+                          <span className="block h-1 overflow-hidden rounded-full bg-white/25 group-hover/seg:h-1.5">
+                            <span className="block h-full rounded-full bg-white" style={{ width: `${progress * 100}%` }} />
+                          </span>
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ol>
+                <span className="hidden shrink-0 text-xs tabular-nums text-white/80 sm:inline">
+                  {clock(Math.min(elapsed, TOTAL_MS))} / {clock(TOTAL_MS)}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setSubtitles((v) => !v)}
+                  aria-label={subtitles ? t.subtitlesOff : t.subtitlesOn}
+                  aria-pressed={subtitles}
+                  className={cn(
+                    "flex h-9 w-9 shrink-0 items-center justify-center rounded-full hover:bg-white/25 focus-visible:outline-white",
+                    subtitles ? "bg-white/25" : "bg-white/10 text-white/60",
+                  )}
+                >
+                  <Captions aria-hidden className="h-4 w-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={toggleMuted}
+                  aria-label={muted ? t.unmute : t.mute}
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/15 hover:bg-white/25 focus-visible:outline-white"
+                >
+                  {muted ? <VolumeX aria-hidden className="h-4 w-4" /> : <Volume2 aria-hidden className="h-4 w-4" />}
+                </button>
+              </div>
+            )}
+          </div>
+          {/* On phones the subtitles sit under the frame so they do not cover the scene. */}
+          {started && subtitles && (
+            <p aria-live="polite" className="mt-3 min-h-18 text-[0.9375rem] leading-relaxed text-ink sm:hidden">
+              {caption.narration}
+            </p>
           )}
-        </div>
-        {/* On phones the subtitles sit under the frame so they do not cover the scene. */}
-        {started && subtitles && (
-          <p aria-live="polite" className="mt-3 min-h-18 text-[0.9375rem] leading-relaxed text-ink sm:hidden">
-            {scene.narration}
-          </p>
-        )}
-        <figcaption className="mt-4 text-[0.9375rem] text-muted">
-          {hasVoice
-            ? "Video có thuyết minh và nhạc nền. Bấm biểu tượng loa để tắt tiếng, biểu tượng phụ đề để ẩn chữ."
-            : "Video có nhạc nền và phụ đề. Bấm biểu tượng loa để tắt tiếng."}
-          {voiceCredit && <span className="mt-1 block text-xs">{voiceCredit}</span>}
-        </figcaption>
-      </figure>
-    </Section>
+          <figcaption className="mt-4 text-[0.9375rem] text-muted">
+            {voiceOn ? t.captionWithVoice : t.captionWithoutVoice}
+            {credit && <span className="mt-1 block text-xs">{credit}</span>}
+          </figcaption>
+        </figure>
+      </Section>
+    </VideoContext.Provider>
   );
 }

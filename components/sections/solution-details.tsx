@@ -1,18 +1,16 @@
 import { Section } from "@/components/ui/section-heading";
-import {
-  responsibilities,
-  responsibilityRoles,
-  solutionDetails,
-  vendorSelectionSteps,
-} from "@/data/site-data";
+import { getContent, getDictionary } from "@/lib/dictionary";
 import { cn } from "@/lib/utils";
 
 /** Each solution group: the problems it solves, its building blocks and LITADA's part. */
-export function SolutionDetailsSection() {
+export async function SolutionDetailsSection() {
+  const t = (await getDictionary()).solutionDetails;
+  const { solutionDetails } = await getContent();
+
   return (
     <Section
-      title="Mỗi nhóm giải pháp giải quyết điều gì"
-      description="Bắt đầu từ vấn đề doanh nghiệp đang gặp, sau đó mới đến các thành phần công nghệ cần có."
+      title={t.title}
+      description={t.description}
     >
       <div className="space-y-14">
         {solutionDetails.map((detail) => (
@@ -20,7 +18,7 @@ export function SolutionDetailsSection() {
             <h3 className="text-2xl font-semibold tracking-[-0.015em]">{detail.title}</h3>
             <div className="mt-6 grid gap-8 md:grid-cols-2 md:gap-10">
               <div>
-                <h4 className="font-semibold">Vấn đề thường gặp</h4>
+                <h4 className="font-semibold">{t.problems}</h4>
                 <ul className="mt-3 list-disc space-y-2 pl-5 leading-relaxed text-muted marker:text-cobalt">
                   {detail.problems.map((p) => (
                     <li key={p}>{p}</li>
@@ -28,7 +26,7 @@ export function SolutionDetailsSection() {
                 </ul>
               </div>
               <div>
-                <h4 className="font-semibold">Thành phần giải pháp</h4>
+                <h4 className="font-semibold">{t.components}</h4>
                 <ul className="mt-3 flex flex-wrap gap-2">
                   {detail.components.map((c) => (
                     <li
@@ -42,7 +40,7 @@ export function SolutionDetailsSection() {
               </div>
             </div>
             <p className="mt-6 max-w-[62ch] border-l-[3px] border-cobalt pl-4 leading-relaxed">
-              <span className="font-semibold">Vai trò của LITADA: </span>
+              <span className="font-semibold">{t.role} </span>
               {detail.role}
             </p>
           </article>
@@ -53,20 +51,23 @@ export function SolutionDetailsSection() {
 }
 
 /** Who leads each phase: the business, LITADA or the technology partner. */
-export function ResponsibilitySection() {
+export async function ResponsibilitySection() {
+  const t = (await getDictionary()).responsibility;
+  const { responsibilities, responsibilityRoles } = await getContent();
+
   return (
     <Section
       tone="wash"
       layout="stack"
-      title="Ai làm gì trong một dự án giải pháp"
-      description="Phân vai rõ từ đầu giúp doanh nghiệp biết ai chịu trách nhiệm ở từng giai đoạn."
+      title={t.title}
+      description={t.description}
     >
       <div className="overflow-x-auto">
         <table className="w-full min-w-[40rem] border-t border-ink text-left">
-          <caption className="sr-only">Phân vai giữa doanh nghiệp, LITADA và đối tác công nghệ</caption>
+          <caption className="sr-only">{t.caption}</caption>
           <thead>
             <tr className="border-b border-rule text-sm text-muted">
-              <th scope="col" className="py-3 pr-6 font-medium">Giai đoạn</th>
+              <th scope="col" className="py-3 pr-6 font-medium">{t.phase}</th>
               {responsibilityRoles.map((role) => (
                 <th key={role} scope="col" className="py-3 pr-6 font-medium">
                   {role}
@@ -85,7 +86,7 @@ export function ResponsibilitySection() {
                     key={responsibilityRoles[i]}
                     className={cn(
                       "py-4 pr-6 text-[0.9375rem]",
-                      value.startsWith("Chủ trì") ? "font-semibold text-cobalt" : "text-muted",
+                      i === row.lead ? "font-semibold text-cobalt" : "text-muted",
                     )}
                   >
                     {value}
@@ -101,11 +102,14 @@ export function ResponsibilitySection() {
 }
 
 /** The vendor selection process LITADA runs on the client's side. */
-export function VendorSelectionSection() {
+export async function VendorSelectionSection() {
+  const t = (await getDictionary()).vendorSelection;
+  const { vendorSelectionSteps } = await getContent();
+
   return (
     <Section
-      title="Cách LITADA chọn nhà cung cấp cùng doanh nghiệp"
-      description="Một quy trình minh bạch để so sánh các nhà cung cấp trên cùng một tiêu chuẩn, trước khi doanh nghiệp ký hợp đồng."
+      title={t.title}
+      description={t.description}
     >
       <ol className="border-t border-ink">
         {vendorSelectionSteps.map((step, index) => (
