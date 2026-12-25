@@ -13,6 +13,10 @@ type SectionProps = {
   tone?: "paper" | "wash" | "ink";
   /** 1 only for the first section of a page, which then carries the page's h1. */
   headingLevel?: 1 | 2;
+  /** "center" centres the heading block (stack layout only), e.g. above a full-width video. */
+  align?: "left" | "center";
+  /** Replaces the default heading size, e.g. for the home page's h1. */
+  titleClassName?: string;
   children: ReactNode;
 };
 
@@ -28,11 +32,14 @@ export function Section({
   layout = "aside",
   tone = "paper",
   headingLevel = 2,
+  align = "left",
+  titleClassName,
   children,
 }: SectionProps) {
   const Heading = headingLevel === 1 ? "h1" : "h2";
   const aside = layout === "aside";
   const ink = tone === "ink";
+  const centered = !aside && align === "center";
 
   return (
     <section
@@ -49,14 +56,25 @@ export function Section({
           aside && "grid gap-10 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:gap-16",
         )}
       >
-        <div className={cn(aside ? "lg:sticky lg:top-28 lg:self-start" : "mb-12 max-w-2xl")}>
-          <Heading className="text-[1.75rem] font-semibold leading-[1.2] tracking-[-0.02em] text-balance sm:text-[2.125rem]">
+        <div
+          className={cn(
+            aside ? "lg:sticky lg:top-28 lg:self-start" : "mb-12 max-w-2xl",
+            centered && "mx-auto max-w-4xl text-center",
+          )}
+        >
+          <Heading
+            className={cn(
+              "font-semibold text-balance",
+              titleClassName ?? "text-[1.75rem] leading-[1.2] tracking-[-0.02em] sm:text-[2.125rem]",
+            )}
+          >
             {title}
           </Heading>
           {description && (
             <p
               className={cn(
                 "mt-4 max-w-[46ch] leading-relaxed text-pretty",
+                centered && "mx-auto",
                 ink ? "text-white/70" : "text-muted",
               )}
             >

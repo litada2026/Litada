@@ -82,7 +82,7 @@ const en: Dictionary = {
   },
 
   video: {
-    titleStart: 'The right technology, implemented the right way,',
+    titleStart: 'The right technology, built the right way,',
     titleAccent: 'without wasted budget.',
     description:
       'LITADA advises companies in Vietnam on digital transformation, systems architecture, project management and AI. Watch this {length} video to see how we work.',

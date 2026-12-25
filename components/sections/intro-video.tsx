@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { Captions, Check, Pause, Play, RotateCcw, Volume2, VolumeX, X } from "lucide-react";
+import { ArrowDown, Captions, Check, Pause, Play, RotateCcw, Volume2, VolumeX, X } from "lucide-react";
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 
 import logo from "@/app/public/logo-mark.png";
@@ -622,22 +622,48 @@ export function IntroVideo({ lang, t, content }: { lang: Locale; t: Dictionary["
       <Section
         layout="stack"
         headingLevel={1}
+        align="center"
+        titleClassName="text-[clamp(1.875rem,5.2vw,3.75rem)] leading-[1.08] tracking-[-0.03em]"
         title={
           <>
-            {t.titleStart} <span className="text-gradient-brand">{t.titleAccent}</span>
+            {/* One phrase per line (split at commas): the two promises, then the outcome in brand colour. */}
+            {t.titleStart
+              .split(/(?<=,)\s+/)
+              .map((phrase) => (
+                <span key={phrase} className="block">
+                  {phrase}
+                </span>
+              ))}
+            <span className="text-gradient-brand block">{t.titleAccent}</span>
           </>
         }
-        description={fill(t.description, {
-          length: fill(t.lengthFormat, { m: Math.floor(TOTAL_MS / 60000), s: Math.floor(TOTAL_MS / 1000) % 60 }),
-        })}
       >
-        <div className="-mt-6 mb-8 flex flex-wrap gap-3">
+        {/* Description sits here rather than in the heading block, so it can run as wide as the title. */}
+        <p className="mx-auto -mt-6 max-w-[58ch] text-center text-lg leading-relaxed text-balance text-muted">
+          {fill(t.description, {
+            // Non-breaking spaces keep "1 phút 14 giây" on one line.
+            length: fill(t.lengthFormat, {
+              m: Math.floor(TOTAL_MS / 60000),
+              s: Math.floor(TOTAL_MS / 1000) % 60,
+            }).replace(/ /g, "\u00a0"),
+          })}
+        </p>
+        <div className="mb-12 mt-8 flex flex-col items-center justify-center gap-x-7 gap-y-5 sm:flex-row">
           <Button asChild size="lg">
             <Link href={href(lang, "contact")}>{t.ctaPrimary}</Link>
           </Button>
-          <Button asChild size="lg" variant="outline">
-            <Link href="#van-de">{t.ctaSecondary}</Link>
-          </Button>
+          {/* Secondary action is an in-page jump, so it reads as a quiet link, not a second button. */}
+          <Link
+            href="#van-de"
+            className="group max-w-full text-center font-semibold text-balance text-ink underline decoration-rule decoration-2 underline-offset-[6px] transition-colors hover:text-cobalt hover:decoration-cobalt"
+          >
+            {t.ctaSecondary}
+            {/* Inline, so the arrow always follows the last word when the link wraps on phones. */}
+            <ArrowDown
+              aria-hidden
+              className="ml-1.5 inline h-4 w-4 align-[-0.15em] transition-transform group-hover:translate-y-0.5 motion-reduce:transition-none"
+            />
+          </Link>
         </div>
         <figure>
           <div
