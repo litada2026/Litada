@@ -47,8 +47,12 @@ export function switchLocalePath(pathname: string, target: Locale) {
   if (hasLocale(first)) parts.shift()
   const slug = parts[0] ?? ''
   const page = pageKeys.find((key) => routes[key][current] === slug || routes[key][defaultLocale] === slug)
-  // Không nhận ra trang (đường dẫn lạ) thì về trang chủ của ngôn ngữ kia
-  return href(target, page ?? 'home')
+  if (parts.length <= 1 && (page || !slug)) return href(target, page ?? 'home')
+  // Đường dẫn không có trang (đang ở trang 404): giữ nguyên đường dẫn, chỉ đổi ngôn ngữ,
+  // để bấm EN trên trang 404 tiếng Việt ra trang 404 tiếng Anh (và ngược lại), không nhảy về trang chủ.
+  if (page) parts[0] = routes[page][target]
+  const prefix = target === defaultLocale ? '' : `/${target}`
+  return `${prefix}/${parts.join('/')}`
 }
 
 /** Thông tin từng ngôn ngữ dùng cho SEO và nút chuyển ngôn ngữ. */

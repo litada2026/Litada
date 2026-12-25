@@ -45,6 +45,9 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Bỏ qua API, file nội bộ của Next và file tĩnh (.png, .mp3, robots.txt...)
-  matcher: ['/((?!api|_next|.*\\..*).*)']
+  // Bỏ qua API, file nội bộ của Next và file tĩnh thật (.png, .mp3, robots.txt...).
+  // Địa chỉ có dấu chấm khác (/abc.php, /trang.html) vẫn đi qua proxy để hiện trang 404 của LITADA.
+  matcher: [
+    '/((?!api|_next|.*\\.(?:png|jpe?g|gif|svg|ico|webp|avif|mp3|mp4|webm|txt|xml|json|webmanifest|woff2?|ttf|css|js|map)$).*)'
+  ]
 }

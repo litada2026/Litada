@@ -462,6 +462,24 @@ const vi = {
     inputLabel: 'Câu hỏi của bạn',
     placeholder: 'Nhập câu hỏi, ví dụ: tư vấn ERP',
     send: 'Gửi câu hỏi'
+  },
+  /** Trang 404: địa chỉ gõ sai hoặc trang không còn. */
+  notFound: {
+    metaTitle: 'Không tìm thấy trang',
+    label: 'Lỗi 404',
+    title: 'Trang bạn tìm không có ở đây.',
+    description:
+      'Địa chỉ có thể bị gõ nhầm, hoặc trang đã được đổi tên. Bạn có thể bắt đầu lại từ trang chủ, hoặc chọn một mục bên dưới.',
+    youTyped: 'Địa chỉ bạn đã mở',
+    home: 'Về trang chủ',
+    contact: 'Liên hệ LITADA',
+    pagesTitle: 'Có thể bạn đang tìm',
+    pages: {
+      services: 'Sáu mảng tư vấn: chuyển đổi số, kiến trúc, PMO, AI, bán hàng đa kênh và ERP.',
+      solutions: 'Giải pháp theo từng bài toán của doanh nghiệp.',
+      academy: 'Đào tạo và chuyển giao năng lực cho đội ngũ.',
+      about: 'LITADA là ai và cách chúng tôi làm việc.'
+    }
   }
 }
 

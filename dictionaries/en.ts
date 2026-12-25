@@ -479,6 +479,23 @@ const en: Dictionary = {
     inputLabel: 'Your question',
     placeholder: 'Ask a question, e.g. ERP consulting',
     send: 'Send question'
+  },
+  notFound: {
+    metaTitle: 'Page not found',
+    label: 'Error 404',
+    title: "The page you're looking for isn't here.",
+    description:
+      'The address may have a typo, or the page may have moved. Start again from the home page, or pick one of the sections below.',
+    youTyped: 'The address you opened',
+    home: 'Back to home',
+    contact: 'Contact LITADA',
+    pagesTitle: 'You may be looking for',
+    pages: {
+      services: 'Six consulting practices: digital transformation, architecture, PMO, AI, omnichannel and ERP.',
+      solutions: 'Solutions organised around the problems companies face.',
+      academy: 'Training that builds capability inside your team.',
+      about: 'Who LITADA is and how we work.'
+    }
   }
 }
 
